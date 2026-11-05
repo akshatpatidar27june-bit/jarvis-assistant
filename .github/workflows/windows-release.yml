@@ -1,0 +1,93 @@
+name: windows-release
+# Builds JARVIS-<version>-Windows.zip (installer + PDF setup guide).
+# Run it from the Actions tab ("Run workflow") or by pushing a tag like v0.1.0.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv python install 3.12
+      - run: uv sync --all-groups
+      - name: Built-in Google sign-in (from the GOOGLE_CLIENT_JSON secret, if set)
+        shell: pwsh
+        env:
+          GOOGLE_CLIENT_JSON: ${{ secrets.GOOGLE_CLIENT_JSON }}
+        run: |
+          if ($env:GOOGLE_CLIENT_JSON) {
+            New-Item -ItemType Directory -Force -Path src/shilex/resources | Out-Null
+            Set-Content -Path src/shilex/resources/google_client.json -Value $env:GOOGLE_CLIENT_JSON -NoNewline
+            Write-Host "Google client included"
+          } else {
+            Write-Host "No GOOGLE_CLIENT_JSON secret: users will add their own Google client"
+          }
+      - name: Inno Setup
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup -y --no-progress
+          }
+      - run: uv run python scripts/build_windows_app.py
+      - name: Remove the Google client from the runner
+        if: always()
+        shell: pwsh
+        run: Remove-Item -ErrorAction SilentlyContinue src/shilex/resources/google_client.json
+      - name: Smoke test (install silently, start, still running after 25 s, uninstall)
+        shell: pwsh
+        run: |
+          Expand-Archive dist/JARVIS-*-Windows.zip -DestinationPath smoke
+          $setup = Get-ChildItem smoke/JARVIS-Setup-*.exe | Select-Object -First 1
+          Start-Process $setup.FullName -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART" -Wait
+          $exe = Join-Path $env:LOCALAPPDATA "Programs\JARVIS\JARVIS.exe"
+          if (-not (Test-Path $exe)) { throw "JARVIS.exe was not installed" }
+          if (-not (Test-Path "smoke/JARVIS Setup Guide.pdf")) { throw "guide missing from zip" }
+          $app = Start-Process $exe -PassThru
+          Start-Sleep -Seconds 25
+          if ($app.HasExited) { throw "JARVIS exited during start-up (code $($app.ExitCode))" }
+          # Update the running app exactly as JARVIS's updater does, then check it came back
+          # by itself and the user's data was left alone.
+          $data = Join-Path $env:LOCALAPPDATA "Shilex\shilex"
+          New-Item -ItemType Directory -Force -Path $data | Out-Null
+          Set-Content -Path (Join-Path $data "keep-me.txt") -Value "user data"
+          $log = Join-Path $env:TEMP "jarvis-update.log"
+          Start-Process $setup.FullName -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CLOSEAPPLICATIONS", "/FORCECLOSEAPPLICATIONS", "/RELAUNCH=1", "/LOG=$log" -Wait
+          Start-Sleep -Seconds 15
+          if (-not $app.HasExited) { throw "the update didn't close the running JARVIS" }
+          $again = Get-Process -Name JARVIS -ErrorAction SilentlyContinue
+          if (-not $again) { Get-Content $log -Tail 30; throw "JARVIS didn't reopen after the update" }
+          if ((Get-Content (Join-Path $data "keep-me.txt")) -ne "user data") { throw "update touched user data" }
+          Write-Host "Silent update closed JARVIS, kept user data and reopened it"
+          $again | Stop-Process -Force
+          $uninstaller = Join-Path $env:LOCALAPPDATA "Programs\JARVIS\unins000.exe"
+          Start-Process $uninstaller -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES" -Wait
+          Start-Sleep -Seconds 3
+          if (Test-Path $exe) { throw "uninstall left JARVIS.exe behind" }
+          Write-Host "Installed, started, updated in place, uninstalled cleanly"
+      - name: App logs (if the smoke test failed)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: JARVIS-Windows-logs
+          path: ~/AppData/Local/Shilex/shilex/Logs/
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JARVIS-Windows
+          path: dist/JARVIS-*-Windows.zip
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JARVIS-Setup-Guide-PDF
+          path: build/windows/JARVIS Setup Guide.pdf
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JARVIS-Setup-exe  # the file the automatic updater downloads
+          path: build/windows/JARVIS-Setup-*.exe
+          retention-days: 30

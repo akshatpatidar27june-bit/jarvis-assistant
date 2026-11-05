@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f17">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Assistant remote</title>
+<style>
+  :root { --bg:#0b0f17; --card:#141a24; --line:#232c3a; --text:#e8edf5; --muted:#8a96a8;
+          --accent:#5eead4; --warn:#fbbf24; --bad:#f87171; --good:#4ade80; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font:16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+         padding: env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 90px); }
+  header { display:flex; align-items:center; gap:10px; padding:16px 0 10px; }
+  h1 { font-size:20px; margin:0; letter-spacing:2px; flex:1; }
+  .dot { width:10px; height:10px; border-radius:50%; background:var(--muted); }
+  .dot.on { background:var(--good); } .dot.wait { background:var(--warn); }
+  .state { color:var(--muted); font-size:14px; margin-bottom:12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin:10px 0; }
+  .card.approval { border-color:var(--warn); }
+  .label { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:1px; }
+  .title { font-weight:600; font-size:17px; margin:4px 0 8px; }
+  .field { margin:6px 0; } .field .k { color:var(--muted); font-size:12px; }
+  .field .v { white-space:pre-wrap; word-break:break-word; }
+  .warn { color:var(--warn); font-size:14px; margin-top:6px; }
+  .summary { color:var(--accent); font-size:14px; }
+  .row { display:flex; gap:10px; margin-top:12px; }
+  button { font:inherit; border:0; border-radius:10px; padding:12px; flex:1; font-weight:600; }
+  .yes { background:var(--warn); color:#231800; } .no { background:#222b39; color:var(--text); }
+  .mic { background:#222b39; color:var(--text); flex:0 0 auto; padding:10px 14px; }
+  .mic.on { background:var(--accent); color:#06231f; }
+  .msg { margin:6px 0; } .msg.user { color:var(--muted); }
+  .msg.user::before { content:"You: "; } .msg.assistant::before { content:"▸ "; color:var(--accent); }
+  .task { display:flex; justify-content:space-between; font-size:14px; margin:4px 0; }
+  .task span:last-child { color:var(--muted); }
+  form { position:fixed; left:0; right:0; bottom:0; display:flex; gap:8px; background:var(--bg);
+         border-top:1px solid var(--line); padding:10px 16px calc(env(safe-area-inset-bottom) + 10px); }
+  input { flex:1; font:inherit; background:var(--card); color:var(--text); border:1px solid var(--line);
+          border-radius:10px; padding:12px; }
+  form button { flex:0 0 auto; background:var(--accent); color:#06231f; }
+  .notice { color:var(--muted); text-align:center; padding:40px 10px; }
+  .empty { color:var(--muted); font-size:14px; }
+</style>
+</head>
+<body>
+<header><span class="dot" id="dot"></span><h1 id="name">ASSISTANT</h1><button class="mic" id="mic">🎙 Mic</button></header>
+<div class="state" id="state">Connecting…</div>
+<div id="notice" class="notice" hidden></div>
+<main id="main" hidden>
+  <div id="approvals"></div>
+  <div class="card"><div class="label">Tasks</div><div id="tasks"></div></div>
+  <div class="card"><div class="label">Conversation</div><div id="talk"></div></div>
+</main>
+<form id="form" hidden><input id="text" placeholder="Type a command…" autocomplete="off" maxlength="500"><button>Send</button></form>
+<script>
+"use strict";
+const KEY = "assistant_remote_token";
+let socket = null, retry = 1000, pairCode = null;
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+(function readPairCode() {
+  const m = location.hash.match(/pair=([\w-]+)/);
+  if (m) { pairCode = m[1]; history.replaceState(null, "", location.pathname); }
+})();
+
+function deviceName() {
+  const ua = navigator.userAgent;
+  if (/iPhone/.test(ua)) return "iPhone";
+  if (/iPad/.test(ua)) return "iPad";
+  if (/Android/.test(ua)) return "Android phone";
+  return "Browser";
+}
+
+function showNotice(text) { $("notice").textContent = text; $("notice").hidden = false; $("main").hidden = true; $("form").hidden = true; }
+
+function connect() {
+  socket = new WebSocket(`wss://${location.host}/ws`);
+  socket.onopen = () => {
+    retry = 1000;
+    const token = localStorage.getItem(KEY);
+    if (pairCode) socket.send(JSON.stringify({ type: "pair", code: pairCode, name: deviceName() }));
+    else if (token) socket.send(JSON.stringify({ type: "hello", token }));
+    else showNotice("This phone isn't paired yet. On your Mac open Settings → Phone remote, then scan the QR code.");
+  };
+  socket.onmessage = (ev) => {
+    const msg = JSON.parse(ev.data);
+    if (msg.type === "paired") { localStorage.setItem(KEY, msg.token); pairCode = null; }
+    else if (msg.type === "error" && msg.code === "not_paired") {
+      localStorage.removeItem(KEY); pairCode = null;
+      showNotice("This phone isn't paired (or was removed). On your Mac open Settings → Phone remote and scan a new QR code.");
+    } else if (msg.type === "state") render(msg);
+  };
+  socket.onclose = (ev) => {
+    $("dot").className = "dot"; $("state").textContent = "Disconnected — retrying…";
+    if (ev.code === 4003 || ev.code === 4001) return;  // not paired / removed: don't hammer
+    setTimeout(connect, retry); retry = Math.min(retry * 2, 15000);
+  };
+}
+
+function render(s) {
+  $("notice").hidden = true; $("main").hidden = false; $("form").hidden = false;
+  document.title = `${s.name} remote`; $("name").textContent = s.name.toUpperCase();
+  const live = s.connection === "connected";
+  $("dot").className = "dot " + (live ? "on" : "wait");
+  $("state").textContent = (live ? "Connected" : "AI " + s.connection) + " · " + s.assistant.replace(/_/g, " ");
+  $("mic").className = "mic" + (s.listening ? " on" : ""); $("mic").textContent = s.listening ? "🎙 Mic on" : "🎙 Mic off";
+
+  const box = $("approvals"); box.replaceChildren();
+  for (const c of s.pending) {
+    const card = el("div", "card approval");
+    card.append(el("div", "label", "Needs your approval"), el("div", "title", c.title));
+    if (c.summary) card.append(el("div", "summary", c.summary));
+    for (const f of c.fields) { const r = el("div", "field"); r.append(el("div", "k", f.label), el("div", "v", f.value)); card.append(r); }
+    if (c.warning) card.append(el("div", "warn", "⚠ " + c.warning));
+    if (c.phone_ok) {
+      const row = el("div", "row"), no = el("button", "no", "Cancel"), yes = el("button", "yes", "Approve");
+      no.onclick = () => send({ type: "deny", id: c.id }); yes.onclick = () => send({ type: "approve", id: c.id });
+      row.append(no, yes); card.append(row);
+    } else card.append(el("div", "warn", "Approve this one on the Mac."));
+    box.append(card);
+  }
+  const tasks = $("tasks"); tasks.replaceChildren();
+  if (!s.tasks.length) tasks.append(el("div", "empty", "Nothing yet."));
+  for (const t of s.tasks) { const r = el("div", "task"); r.append(el("span", "", t.title), el("span", "", t.state.replace(/_/g, " "))); tasks.append(r); }
+  const talk = $("talk"); talk.replaceChildren();
+  if (!s.transcript.length) talk.append(el("div", "empty", "Say or type something."));
+  for (const m of s.transcript) talk.append(el("div", "msg " + m.role, m.text));
+}
+
+function send(obj) { if (socket && socket.readyState === 1) socket.send(JSON.stringify(obj)); }
+$("mic").onclick = () => send({ type: "mic" });
+$("form").onsubmit = (e) => { e.preventDefault(); const t = $("text").value.trim(); if (t) { send({ type: "command", text: t }); $("text").value = ""; } };
+connect();
+</script>
+</body>
+</html>

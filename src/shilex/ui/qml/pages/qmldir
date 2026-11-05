@@ -1,0 +1,10 @@
+module pages
+MissionControl 1.0 MissionControl.qml
+ConnectionsPage 1.0 ConnectionsPage.qml
+DiagnosticsPage 1.0 DiagnosticsPage.qml
+SettingsPage 1.0 SettingsPage.qml
+SettingsSection 1.0 SettingsSection.qml
+MemoryPage 1.0 MemoryPage.qml
+ContactsPage 1.0 ContactsPage.qml
+ConnectorCard 1.0 ConnectorCard.qml
+GoogleCard 1.0 GoogleCard.qml

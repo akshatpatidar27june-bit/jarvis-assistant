@@ -1,0 +1,11 @@
+module settings
+GeneralPanel 1.0 GeneralPanel.qml
+VoicePanel 1.0 VoicePanel.qml
+AIPanel 1.0 AIPanel.qml
+PrivacyPanel 1.0 PrivacyPanel.qml
+AdvancedPanel 1.0 AdvancedPanel.qml
+UpdatesPanel 1.0 UpdatesPanel.qml
+FeaturesPanel 1.0 FeaturesPanel.qml
+PermissionsPanel 1.0 PermissionsPanel.qml
+RemotePanel 1.0 RemotePanel.qml
+RoutinesPanel 1.0 RoutinesPanel.qml

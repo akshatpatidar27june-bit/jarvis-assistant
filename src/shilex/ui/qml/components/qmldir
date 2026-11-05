@@ -1,0 +1,33 @@
+module components
+singleton Theme 1.0 Theme.qml
+Icon 1.0 Icon.qml
+LicenseDialog 1.0 LicenseDialog.qml
+GlassPanel 1.0 GlassPanel.qml
+AppButton 1.0 AppButton.qml
+IconButton 1.0 IconButton.qml
+StatusChip 1.0 StatusChip.qml
+SectionLabel 1.0 SectionLabel.qml
+CoreOrb 1.0 CoreOrb.qml
+StatusBar 1.0 StatusBar.qml
+NavRail 1.0 NavRail.qml
+TaskTimeline 1.0 TaskTimeline.qml
+StepRow 1.0 StepRow.qml
+TranscriptView 1.0 TranscriptView.qml
+ConfirmationDrawer 1.0 ConfirmationDrawer.qml
+CommandBar 1.0 CommandBar.qml
+Toast 1.0 Toast.qml
+ApiKeyDialog 1.0 ApiKeyDialog.qml
+ConnectionBanner 1.0 ConnectionBanner.qml
+SettingRow 1.0 SettingRow.qml
+AppSwitch 1.0 AppSwitch.qml
+AppCombo 1.0 AppCombo.qml
+GoogleConnectDialog 1.0 GoogleConnectDialog.qml
+LiveScreenBanner 1.0 LiveScreenBanner.qml
+ScreenIndicator 1.0 ScreenIndicator.qml
+VolumeIndicator 1.0 VolumeIndicator.qml
+ConfirmationPopup 1.0 ConfirmationPopup.qml
+PermissionList 1.0 PermissionList.qml
+SetupDialog 1.0 SetupDialog.qml
+MailConnectDialog 1.0 MailConnectDialog.qml
+MailDialog 1.0 MailDialog.qml
+UpdateReadyCard 1.0 UpdateReadyCard.qml

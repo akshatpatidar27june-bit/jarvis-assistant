@@ -1,0 +1,76 @@
+# JARVIS — a voice assistant for your computer
+
+Talk to your Mac or Windows PC in **English, Hindi or Hinglish**. JARVIS opens apps,
+types, clicks, scrolls, writes emails, adds calendar events, sends WhatsApp messages,
+asks ChatGPT for you and much more — and **always asks before anything risky**.
+
+Free and open source (Apache-2.0). Your data stays on your computer: keys go in the
+system keychain, history in a local database. No account needed.
+
+![JARVIS](docs/screenshots/confirmation.png)
+
+> JARVIS is a hobby project by h4harshill. It is not affiliated with or endorsed by
+> Marvel, Disney or any AI company named here.
+
+## Get it (no coding needed)
+
+1. Download the app for **Mac** or **Windows** from the website:
+   **https://h4harshill.github.io/jarvis/** (beta).
+2. Open it and paste a free **Gemini API key** (get one at
+   [aistudio.google.com/apikey](https://aistudio.google.com/apikey) with any Google account).
+3. Press the mic (⌘⇧Space on Mac, Ctrl+Shift+Space on Windows) and talk.
+
+Step-by-step guides with pictures: [Mac](site/setup-guide-mac.pdf) ·
+[Windows](site/setup-guide-windows.pdf).
+
+**Without any AI:** under Settings → AI → *Simple commands*, choose *Local* and JARVIS
+handles simple commands right on your computer — "open Notes", "Chrome kholo",
+"scroll down", "new tab", "type hello" — with no internet and no AI service at all.
+*Hybrid* runs those locally and sends everything else to Gemini.
+
+## What it can do
+
+- **Voice:** natural conversation through Gemini Live; interrupt it any time.
+- **Your computer:** open and switch apps, type, click, scroll, shortcuts; multi-step
+  screen tasks ("open ChatGPT and ask…") run in the background.
+- **Messages and mail:** WhatsApp (asks which contact if several match), email drafts.
+- **Calendar and contacts:** Mac Calendar, or a ready-filled Google Calendar page.
+- **Memory:** remembers what you ask it to, editable in the app.
+- **Other AIs:** can ask ChatGPT, Claude or Gemini with your own keys.
+- **Android companion** (in `android/`, early): wake word, offline commands, phone actions.
+
+## Safety
+
+- The AI can **never approve its own actions**. Sending, deleting, quitting apps and
+  similar steps need your click, or your own voice saying yes.
+- "Always allow" is per app and can be removed in Settings → Permissions.
+- No passwords are ever typed or stored by JARVIS. Google uses its official sign-in only.
+- Read more: [docs/SECURITY.md](docs/SECURITY.md). Found a problem? See [SECURITY.md](SECURITY.md).
+
+## Run from source (developers)
+
+Requirements: [uv](https://docs.astral.sh/uv/) (it installs Python 3.12 for you).
+
+```bash
+git clone https://github.com/h4harshill/jarvis-assistant.git && cd jarvis-assistant
+uv sync
+uv run shilex
+```
+
+Checks (all must pass before a pull request):
+
+```bash
+uv run ruff format . && uv run ruff check . && uv run mypy \
+  && QT_QPA_PLATFORM=offscreen uv run pytest -q && uv run python scripts/check_module_size.py
+```
+
+The code's internal name is `shilex`. Start with [CONTRIBUTING.md](CONTRIBUTING.md),
+[Architecture](docs/ARCHITECTURE.md), [Adding tools](docs/ADDING_TOOLS.md) and
+[Adding integrations](docs/ADDING_INTEGRATIONS.md).
+
+## Licence
+
+Apache License 2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE). Third-party parts keep
+their own licences: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The Android
+"hey jarvis" wake-word model is **not** included (it is licensed for non-commercial use
+only); see `android/app/src/debug/assets/wake/README.md` to add it for your own testing.

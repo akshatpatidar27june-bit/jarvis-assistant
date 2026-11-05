@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>JARVIS Setup Guide (Windows)</title>
+<style>
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 11pt; color: #16181d; }
+  h1 { font-size: 24pt; color: #0f766e; margin-bottom: 0; }
+  h2 { font-size: 15pt; color: #0f766e; margin-top: 18pt; }
+  .muted { color: #5b6470; }
+  .box { background-color: #eef7f6; padding: 8pt; }
+  .warn { background-color: #fff6e5; padding: 8pt; }
+  code { font-family: Consolas, monospace; background-color: #eef0f3; }
+  td { padding: 3pt 8pt 3pt 0; vertical-align: top; }
+</style>
+</head>
+<body>
+
+<h1>JARVIS Setup Guide</h1>
+<p class="muted">For Windows 10 and 11 · Beta {VERSION} · by h4harshill</p>
+
+<p>JARVIS is a voice assistant for your computer. You talk to it in English, Hindi or
+Hinglish, and it can open apps, play music, read and write email, add calendar events,
+send WhatsApp messages and help with what's on your screen. It always asks before it
+sends, changes or deletes anything.</p>
+
+<p class="box"><b>Setup takes about 10 minutes.</b> You need: a Windows 10 or 11 PC, a
+microphone (the laptop's own is fine), an internet connection and a Google account.</p>
+
+<h2>1. Unzip</h2>
+<ol>
+  <li>Find <b>JARVIS-{VERSION}-Windows.zip</b> in your Downloads folder.</li>
+  <li>Right-click it → <b>Extract All…</b> → <b>Extract</b>.</li>
+  <li>In the new folder you'll see <b>JARVIS-Setup-{VERSION}.exe</b> and this guide.</li>
+</ol>
+
+<h2>2. Install</h2>
+<ol>
+  <li>Double-click <b>JARVIS-Setup-{VERSION}.exe</b>.</li>
+  <li>Windows may show a blue box: <i>“Windows protected your PC”</i>. Click
+    <b>More info</b>, then <b>Run anyway</b>.</li>
+  <li>Click <b>Next</b>, choose whether you want a desktop icon, then <b>Install</b>.
+    No administrator password is needed; JARVIS installs just for you.</li>
+  <li>Leave <b>Launch JARVIS</b> ticked and click <b>Finish</b>.</li>
+</ol>
+<p class="warn"><b>Why the blue box?</b> This beta isn't signed with a paid Microsoft
+certificate yet, so Windows doesn't recognise the publisher. That's planned before the
+public launch. Only download JARVIS from the official page:
+<b>h4harshill.github.io/jarvis</b>.</p>
+
+<h2>3. First start</h2>
+<ol>
+  <li><b>Beta terms:</b> read them and click <b>I agree</b>.</li>
+  <li><b>Gemini API key</b> (free; this is JARVIS's brain and voice):
+    <ol type="a">
+      <li>Click the link JARVIS shows, or open <b>aistudio.google.com/apikey</b>.</li>
+      <li>Sign in with your Google account and click <b>Create API key</b>.</li>
+      <li>Copy the key and paste it into JARVIS. It's stored in Windows Credential
+        Manager, never in a file.</li>
+    </ol>
+  </li>
+  <li><b>Microphone:</b> if JARVIS says the microphone is blocked, click the button it
+    shows. In Windows Settings turn on <b>Microphone access</b> and <b>Let desktop apps
+    access your microphone</b>.</li>
+</ol>
+
+<h2>4. Connect Google (optional, recommended)</h2>
+<p>For Gmail, Calendar, Contacts and YouTube music: open <b>Connections</b> → <b>Sign in
+with Google</b>. Your browser opens.</p>
+<ol>
+  <li>Pick your Google account.</li>
+  <li>Google shows <i>“Google hasn't verified this app”</i> (normal for this beta). Click
+    <b>Advanced</b> → <b>Go to JARVIS (unsafe)</b>.</li>
+  <li>Tick the permissions you want and click <b>Continue</b>. When the page says you can
+    close it, go back to JARVIS.</li>
+</ol>
+<p class="muted">You can add up to 5 Google accounts and choose which one each service uses.
+Other email (e.g. a Hostinger or Zoho address) can be added under Connections → Email.</p>
+
+<h2>5. Try it</h2>
+<p>Click the mic button in JARVIS, or press <b>Ctrl+Shift+Space</b> from any app, and say:</p>
+<table>
+  <tr><td>“Jarvis, Chrome kholo”</td><td class="muted">opens an app</td></tr>
+  <tr><td>“Volume 30 kar do”</td><td class="muted">changes the volume</td></tr>
+  <tr><td>“Kesariya bajao”</td><td class="muted">plays a song</td></tr>
+  <tr><td>“Mere latest emails padho”</td><td class="muted">reads your Gmail</td></tr>
+  <tr><td>“Kal 5 baje meeting add karo”</td><td class="muted">adds a calendar event</td></tr>
+  <tr><td>“Mummy ko WhatsApp karo: main 10 minute mein aa raha hoon”</td>
+      <td class="muted">sends a WhatsApp message (after you approve)</td></tr>
+  <tr><td>“Mera screen dekho, ye error kya hai?”</td><td class="muted">looks at your
+      screen once</td></tr>
+</table>
+<p class="box"><b>Approvals:</b> before JARVIS sends a message, adds an event or changes
+something, it shows an approval card. Click <b>Confirm</b> or say <b>“yes”</b>. JARVIS
+can never approve its own actions.</p>
+
+<h2>6. WhatsApp (optional)</h2>
+<p>Install <b>WhatsApp</b> from the Microsoft Store and log in to it once. JARVIS opens the
+chat with your message typed, checks it, and sends only after you approve. It never
+guesses a contact: if two people match a name, it asks which one.</p>
+
+<h2>7. Everyday tips</h2>
+<ul>
+  <li>JARVIS has an icon near the clock (click <b>^</b> if it's hidden). Right-click it to
+    turn the mic on or off, or to quit.</li>
+  <li>Settings → General: <b>Open at login</b> and <b>Keep running near the clock</b>
+    when the window is closed.</li>
+  <li>Something wrong or an idea? Say <b>“Jarvis, send feedback …”</b>, or use
+    Diagnostics → <b>Report a problem</b>.</li>
+</ul>
+
+<h2>8. Privacy and safety</h2>
+<ul>
+  <li>JARVIS runs on your PC. Your history, memory and settings stay on this computer.</li>
+  <li>Your voice goes to Google's Gemini to understand and answer you. Keys and Google
+    sign-ins are kept in Windows Credential Manager.</li>
+  <li>JARVIS looks at your screen only when you ask, and shows a notice every time.</li>
+  <li>Full privacy policy: <b>h4harshill.github.io/jarvis/privacy.html</b></li>
+</ul>
+
+<h2>9. Uninstall</h2>
+<p>Windows Settings → <b>Apps</b> → <b>Installed apps</b> → JARVIS → <b>Uninstall</b>.</p>
+
+<h2>Need help?</h2>
+<p>Email <b>contact@h4harshill.com</b> or visit <b>h4harshill.github.io/jarvis</b>.</p>
+
+</body>
+</html>

@@ -1,0 +1,100 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "shilex"
+dynamic = ["version"]
+description = "Voice-first personal assistant for macOS, Windows and Linux."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = { text = "Proprietary" }
+dependencies = [
+    "PySide6-Essentials>=6.8",
+    "google-genai>=1.30",
+    "sounddevice>=0.5",
+    "numpy>=2.0",
+    "pydantic>=2.8",
+    "platformdirs>=4.2",
+    "keyring>=25.0",
+    "cryptography>=42",  # update signatures, phone-remote TLS
+    "httpx>=0.27",
+    "psutil>=6.0",
+    "rapidfuzz>=3.9",
+    "tzlocal>=5.2",
+    "tzdata>=2024.1; sys_platform == 'win32'",
+    "pyobjc-framework-Quartz>=10.3; sys_platform == 'darwin'",
+    "pyobjc-framework-ApplicationServices>=10.3; sys_platform == 'darwin'",
+    "pyobjc-framework-Cocoa>=10.3; sys_platform == 'darwin'",
+    "pycaw>=20240316; sys_platform == 'win32'",
+    "comtypes>=1.4; sys_platform == 'win32'",
+    "google-auth-oauthlib>=1.2",
+    "playwright>=1.48",
+    "pyobjc-framework-contacts>=10.3 ; sys_platform == 'darwin'",
+    "pyobjc-framework-servicemanagement>=10.3 ; sys_platform == 'darwin'",
+    "pyobjc-framework-avfoundation>=10.3 ; sys_platform == 'darwin'",
+    "segno>=1.6",
+    "pypdf>=5",
+    "pyobjc-framework-eventkit>=10.3 ; sys_platform == 'darwin'",
+    "livekit>=1.0",
+]
+
+[project.optional-dependencies]
+# Hand gestures (webcam): ~300 MB, so not part of the default install.
+gestures = ["mediapipe>=0.10.20"]
+
+[project.scripts]
+shilex = "shilex.__main__:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "pytest-qt>=4.4",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "pip-licenses>=5.0",
+    "pyinstaller>=6.10",
+]
+
+[tool.hatch.version]
+path = "src/shilex/version.py"
+pattern = "APP_VERSION: Final = \"(?P<version>[^\"]+)\""
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/shilex"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+qt_api = "pyside6"
+markers = [
+    "live: requires real network/API credentials (skipped by default)",
+    "macos: macOS-only",
+    "windows: Windows-only",
+]
+addopts = "-m 'not live'"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "ASYNC", "S"]
+ignore = ["S101", "S603", "S607", "RUF012", "SIM105", "UP046", "UP047", "S311", "RUF001"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "B011", "ASYNC109", "ASYNC110", "RUF059"]
+
+[tool.mypy]
+python_version = "3.12"
+packages = ["shilex"]
+mypy_path = "src"
+warn_unused_ignores = true
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["shilex.core.*", "shilex.safety.*", "shilex.tools.*", "shilex.tasks.*"]
+strict = true

@@ -1,0 +1,8 @@
+module cards
+DashCard 1.0 DashCard.qml
+TodayCard 1.0 TodayCard.qml
+MailCard 1.0 MailCard.qml
+SystemCard 1.0 SystemCard.qml
+ConnectionsCard 1.0 ConnectionsCard.qml
+ActivityCard 1.0 ActivityCard.qml
+MeterBar 1.0 MeterBar.qml

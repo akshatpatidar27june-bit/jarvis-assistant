@@ -1,0 +1,39 @@
+HOW TO RUN JARVIS FROM THIS FOLDER
+==================================
+
+1. Install Python 3.12 (only once)
+   https://www.python.org/downloads/release/python-31210/
+   - Mac: download "macOS 64-bit universal2 installer" and install it.
+   - Windows: download "Windows installer (64-bit)". On the first screen tick
+     "Add python.exe to PATH", then click Install Now.
+   (Python 3.13 or 3.14 will not work; it must be 3.12.)
+
+2. Open a terminal in this folder
+   - Mac: right-click this folder in Finder > Services > "New Terminal at Folder"
+     (or open Terminal, type  cd  and a space, drag this folder in, press Enter).
+   - Windows: open this folder, click the address bar, type  cmd  and press Enter.
+
+3. Start it
+   - Mac:      python3.12 main.py
+   - Windows:  py -3.12 main.py
+   The first start installs what JARVIS needs (a few minutes, needs the internet).
+   After that the same command starts it in a few seconds.
+
+4. Give it a voice key (only once, free)
+   JARVIS talks using Google's Gemini. Make a free key at
+   https://aistudio.google.com/apikey  (sign in with any Google account,
+   "Create API key"), then paste it when JARVIS asks.
+   The key is kept in the computer's own password store, never in this folder.
+
+5. Allow what it asks for
+   On Mac, allow the Microphone (and Accessibility / Screen Recording only if
+   you want it to control apps or look at the screen). On Windows, allow the
+   microphone if asked.
+
+Good to know
+- Gmail, Google Calendar and Google Contacts sign-in are not included in this
+  copy. Everything else (voice, apps, music, files, reminders, memory...) works.
+- To stop JARVIS, quit it from its window or the menu bar / tray icon.
+- To start over, delete the hidden ".app-env" folder inside this folder.
+- If something goes wrong, copy what the terminal shows and send it to the
+  person who gave you this folder.

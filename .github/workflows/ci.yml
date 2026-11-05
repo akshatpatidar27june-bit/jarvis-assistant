@@ -1,0 +1,31 @@
+name: ci
+# Manual only (2026-10-25): Windows is tested on the real Windows PC with "JARVIS Test";
+# the GitHub Windows runner kept failing. Run it from the Actions tab if ever needed.
+on: [workflow_dispatch]
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        # macOS is tested on the developer's Mac (macOS runners cost 10x minutes).
+        # Linux paused for now (2026-10-14); add ubuntu-latest back when it resumes.
+        os: [windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv python install 3.12
+      - run: uv sync --all-groups
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+      - run: uv run python scripts/check_module_size.py
+      - run: uv run pytest -q
+      - name: Windows test launcher parses
+        shell: pwsh
+        run: |
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile("scripts/windows/run_latest.ps1", [ref]$null, [ref]$errors) | Out-Null
+          if ($errors) { $errors; throw "run_latest.ps1 has syntax errors" }

@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "updated": "2026-10-14",
+  "note": "Model families per kind of job, best first. JARVIS reads this daily.",
+  "kinds": {
+    "legal": [
+      "claude:opus",
+      "openai:gpt-",
+      "claude:sonnet",
+      "gemini:pro"
+    ],
+    "medical": [
+      "claude:opus",
+      "openai:gpt-",
+      "gemini:pro",
+      "claude:sonnet"
+    ],
+    "finance": [
+      "openai:gpt-",
+      "claude:opus",
+      "gemini:pro",
+      "claude:sonnet"
+    ],
+    "writing": [
+      "claude:sonnet",
+      "claude:opus",
+      "openai:gpt-",
+      "gemini:pro"
+    ],
+    "research": [
+      "openai:gpt-",
+      "claude:sonnet",
+      "gemini:pro"
+    ],
+    "reasoning": [
+      "openai:gpt-",
+      "claude:opus",
+      "gemini:pro",
+      "claude:sonnet"
+    ],
+    "coding": [
+      "claude:sonnet",
+      "openai:gpt-",
+      "gemini:pro"
+    ],
+    "summarize": [
+      "gemini:flash",
+      "claude:haiku",
+      "openai:mini",
+      "gemini:pro"
+    ],
+    "translate": [
+      "gemini:pro",
+      "openai:gpt-",
+      "claude:sonnet"
+    ],
+    "general": [
+      "gemini:flash",
+      "openai:gpt-",
+      "claude:sonnet",
+      "gemini:pro"
+    ]
+  }
+}
