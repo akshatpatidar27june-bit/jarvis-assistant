@@ -1,7 +1,14 @@
 JARVIS (codebase "shilex")
-Copyright 2026 Harshil Patel (h4harshill)
+Copyright (C) 2026 Harshil Patel (h4harshill)
 
-This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+This program is free software: you can redistribute it and/or modify it under the terms
+of the GNU General Public License as published by the Free Software Foundation, version 3
+of the License only (SPDX-License-Identifier: GPL-3.0-only).
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+See the GNU General Public License (LICENSE) for more details.
+
 Third-party components are listed with their licences in THIRD_PARTY_NOTICES.md.
 
 "JARVIS" is used here only as the name of this hobby project. The project is not

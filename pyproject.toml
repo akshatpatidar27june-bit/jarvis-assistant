@@ -8,7 +8,7 @@ dynamic = ["version"]
 description = "Voice-first personal assistant for macOS, Windows and Linux."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
-license = { text = "Proprietary" }
+license = "GPL-3.0-only"
 dependencies = [
     "PySide6-Essentials>=6.8",
     "google-genai>=1.30",

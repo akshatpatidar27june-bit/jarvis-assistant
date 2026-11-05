@@ -4,7 +4,7 @@ Talk to your Mac or Windows PC in **English, Hindi or Hinglish**. JARVIS opens a
 types, clicks, scrolls, writes emails, adds calendar events, sends WhatsApp messages,
 asks ChatGPT for you and much more — and **always asks before anything risky**.
 
-Free and open source (Apache-2.0). Your data stays on your computer: keys go in the
+Free and open source (GPL-3.0-only). Your data stays on your computer: keys go in the
 system keychain, history in a local database. No account needed.
 
 ![JARVIS](docs/screenshots/confirmation.png)
@@ -37,7 +37,6 @@ handles simple commands right on your computer — "open Notes", "Chrome kholo",
 - **Calendar and contacts:** Mac Calendar, or a ready-filled Google Calendar page.
 - **Memory:** remembers what you ask it to, editable in the app.
 - **Other AIs:** can ask ChatGPT, Claude or Gemini with your own keys.
-- **Android companion** (in `android/`, early): wake word, offline commands, phone actions.
 
 ## Safety
 
@@ -70,7 +69,9 @@ The code's internal name is `shilex`. Start with [CONTRIBUTING.md](CONTRIBUTING.
 
 ## Licence
 
-Apache License 2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE). Third-party parts keep
-their own licences: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The Android
-"hey jarvis" wake-word model is **not** included (it is licensed for non-commercial use
-only); see `android/app/src/debug/assets/wake/README.md` to add it for your own testing.
+GNU General Public License v3.0 only (`GPL-3.0-only`) — see [LICENSE](LICENSE) and
+[NOTICE](NOTICE). You may use, change and share JARVIS, but if you share a changed version
+you must publish its source under the same licence. Third-party parts keep their own
+licences: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+This repository holds the **Mac and Windows** app. The Android app is published separately.

@@ -7,9 +7,8 @@ from pathlib import Path
 
 LIMIT = 400
 REPO = Path(__file__).resolve().parents[1]
-# Desktop sources plus the Android app's Kotlin.
-ROOTS = (REPO / "src", REPO / "android" / "app" / "src")
-SUFFIXES = {".py", ".qml", ".kt"}
+ROOTS = (REPO / "src",)
+SUFFIXES = {".py", ".qml"}
 
 
 def main() -> int:

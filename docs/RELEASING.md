@@ -61,30 +61,6 @@ link, which is also how older (0.1.0) apps see updates.
 Order matters: publishing the feed before the files are uploaded makes downloads fail
 (apps retry later; nothing breaks).
 
-## Android
-
-Android installs an update only if it is signed with the **same key** as the installed app,
-so that key is the phone app's identity.
-
-- **Key (done once, 2026-11-05):** `uv run python scripts/android_release.py create` made
-  `~/Library/Android/shilex-release.jks` (outside the repo; `*.jks` is git-ignored), with a
-  random password stored only in the macOS Keychain (service `app.shilex.android.release`).
-  **Back up both** (the file and the password from Keychain Access) in a password manager.
-  Lose them and every user must uninstall and reinstall; leak them and someone could ship a
-  fake JARVIS update.
-- **Build:** set `versionCode` (+1 every release) and `versionName` in
-  `android/app/build.gradle.kts`, then `uv run python scripts/android_release.py build`.
-  It signs, checks the signature with `apksigner` and writes `dist/JARVIS-<v>-Android.apk`
-  with its SHA-256. `fingerprint` prints the key's SHA-256 for the install guide.
-- Release builds shrink the code; `android/app/proguard-rules.pro` keeps what Vosk (JNA),
-  ONNX Runtime and the echo canceller look up by name. The non-commercial wake-word test
-  model is debug-only and isn't in the release APK.
-- A debug build and a release build have different keys: switching a phone between them
-  means uninstalling first (its settings, key and permissions are lost).
-- First signed build (0.1.0) checked on the M31 on 2026-11-05: starts, orb, Gemini, tools and
-  the echo canceller all work after shrinking.
-- Not yet: the in-app update check (a feed entry plus Android's own signature check).
-
 ## Channels
 
 - `stable`: everyone by default. A pre-release version can't be signed into it.

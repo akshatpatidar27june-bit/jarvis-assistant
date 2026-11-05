@@ -1,7 +1,7 @@
 # Contributing to JARVIS
 
 Welcome, and thanks for helping. JARVIS is a voice-first desktop assistant for Mac and
-Windows (Python 3.12, PySide6/QML, Gemini Live), open source under Apache-2.0. By sending
+Windows (Python 3.12, PySide6/QML, Gemini Live), open source under GPL-3.0-only. By sending
 a pull request you agree that your contribution is licensed the same way. The website and
 downloads live in a separate repo (`h4harshill/jarvis`).
 

@@ -320,49 +320,6 @@ The system-wide mic shortcut (Cmd/Ctrl+Shift+Space) uses the OS hot-key registra
 when that exact combination is pressed; it never sees other keystrokes and needs no
 Accessibility or input-monitoring permission.
 
-## Android app
-
-- Gemini key encrypted with an Android Keystore key, excluded from backups;
-  sent only in the `x-goog-api-key` header. The diagnostic log (`adb logcat -s
-  Shilex`, plus the app-private `files/diag.log`, at most 2 × 256 KB, no backup)
-  holds states and timings, never speech, screen text or keys.
-- Calls, WhatsApp and SMS open the target app filled in; the user taps Call or
-  Send there. Several matching contacts or numbers → the model must ask.
-- Phone control (Accessibility, `control/`): acts only when a tool asks. Taps whose
-  label or view id means send / call / delete / pay / allow (English and Hindi,
-  `ControlRules.clickRisk`) wait for **Allow** on JARVIS's own overlay card, which
-  ui_click can't reach (its windows are JARVIS's package, which is blocked, and no
-  coordinate tap runs while the card is up). Banking, UPI, wallet, password,
-  authenticator, Play Store, Settings and JARVIS's own app are never read or
-  touched. A "using your phone · Stop" strip shows after each action; Stop blocks
-  control until the next session. Screen text reaches the model marked as data.
-- Wake word: audio stays on the phone (local model). The voice profile is
-  speech features only (no recordings), in app-private storage, excluded from
-  backups, deletable with Forget; it is not used to identify anyone.
-- Background: a microphone foreground service with a visible notification and
-  Stop; not shown over the lock screen, and the assistant gesture on a locked
-  phone asks to unlock before it listens.
-- Local commands (`local/`): after the wake word, simple requests (volume, torch,
-  media keys, battery, time, timers, alarms, opening an app) run on the phone with
-  no Gemini call. Speech is heard by the phone's on-device recogniser if it has
-  one, else by Vosk offline (model bundled, no network). The phone's network
-  recogniser (usually Google) is used only if the user turns on "network speech"
-  (off by default). Unmatched requests go to Gemini as text, which is the normal
-  cloud path. Neither the heard words nor the replies are logged; the Activity
-  list keeps only what was done, in memory. Local commands never send, call,
-  pay or delete; anything ambiguous (several matching apps) goes to Gemini, which
-  asks.
-- Learning (`learn/Habits`): command counts by hour and phrases learned from
-  Gemini fallbacks, in app storage (no backup, never sent; Gemini gets a short
-  summary marked as a hint). Switch and Forget in Settings. Contacts are never
-  learned. The standby notification (wake word) is silent and minimized; Android
-  requires one while the mic is on.
-- Talking over a reply: the echo canceller (SpeexDSP, native, on the phone)
-  compares the mic with a copy of the reply audio kept in memory for 4 s; nothing
-  is stored or sent. While JARVIS speaks, mic audio reaches Gemini only once the
-  cleaned audio holds a voice (then the reply is cut). Wave-to-stop reads the
-  proximity sensor only while a reply plays.
-
 ## Inputs from the outside world
 
 - `open_url` accepts only `http(s)` URLs with a host (no `javascript:`,
