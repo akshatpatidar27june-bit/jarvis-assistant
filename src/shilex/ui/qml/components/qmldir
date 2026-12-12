@@ -9,6 +9,7 @@ StatusChip 1.0 StatusChip.qml
 SectionLabel 1.0 SectionLabel.qml
 CoreOrb 1.0 CoreOrb.qml
 StatusBar 1.0 StatusBar.qml
+DesktopCompanion 1.0 DesktopCompanion.qml
 NavRail 1.0 NavRail.qml
 TaskTimeline 1.0 TaskTimeline.qml
 StepRow 1.0 StepRow.qml

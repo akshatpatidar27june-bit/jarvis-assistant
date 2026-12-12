@@ -26,6 +26,9 @@ def _args(**kwargs: Any) -> Mapping[str, Any]:
 QUICK_ACTIONS: tuple[QuickAction, ...] = (
     QuickAction("time", "What time is it?", "system.current_datetime", "clock"),
     QuickAction("status", "System status", "system.status", "gauge"),
+    QuickAction("recording_check", "Check latest recording", "recordings.check", "pulse"),
+    QuickAction("recording_open", "Check & open latest recording", "recordings.check", "screen",
+                _args(open_in_player=True)),
     QuickAction("vol_up", "Volume up", "system.volume", "volume-up", _args(action="up")),
     QuickAction("vol_down", "Volume down", "system.volume", "volume-down", _args(action="down")),
     QuickAction("mute", "Mute", "system.volume", "mute", _args(action="mute")),

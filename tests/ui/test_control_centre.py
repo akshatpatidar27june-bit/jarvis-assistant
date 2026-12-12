@@ -9,7 +9,8 @@ from __future__ import annotations
 import json
 
 import pytest
-from PySide6.QtCore import QEvent, QMetaObject, QObject, QPointF, QSize, Qt, Slot
+from PySide6.QtCore import QEvent, QMetaObject, QObject, QPointF, QSize, Qt, QUrl, Slot
+from PySide6.QtGui import QWindow
 from PySide6.QtQuick import QQuickItem
 from PySide6.QtTest import QTest
 
@@ -180,6 +181,31 @@ def test_rehearsal_submits_only_reviewed_steps_and_keeps_saved_routine(desktop, 
     qtbot.waitUntil(lambda: popup.property("opened"))
     assert _visual_item(content, "rehearsalStep0").property("text") == original["steps"][0]
     assert _visual_item(content, "rehearsalInclude1").property("checked") is True
+    assert _qml_messages(qtlog) == []
+
+
+def test_companion_stays_visible_when_dashboard_is_minimized(desktop, qtbot, qtlog, tmp_path):
+    window, bridge = desktop
+    companion = window.findChild(QWindow, "desktopCompanion")
+    assert companion is not None and not companion.isVisible()
+    _click(_item(window, "desktopCompanionToggle"))
+    qtbot.waitUntil(companion.isVisible)
+    window.showMinimized()
+    qtbot.waitUntil(lambda: window.visibility() == QWindow.Visibility.Minimized)
+    assert companion.isVisible()
+
+    _click(_item(companion, "companionTalk"))
+    _click(_item(companion, "companionStop"))
+    assert bridge.actions[-2:] == [("listen",), ("interrupt",)]
+    _click(_item(companion, "companionTasks"))
+    check = _item(companion, "companionCheck")
+    assert not check.property("enabled")
+    bridge.setRecordingsFolder(QUrl.fromLocalFile(str(tmp_path)))
+    qtbot.waitUntil(lambda: check.property("enabled"))
+    _click(check)
+    qtbot.waitUntil(lambda: "No supported videos" in bridge.notices.message)
+    _click(_item(companion, "companionHide"))
+    qtbot.waitUntil(lambda: not companion.isVisible())
     assert _qml_messages(qtlog) == []
 
 

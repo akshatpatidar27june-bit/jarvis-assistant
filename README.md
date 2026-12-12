@@ -33,6 +33,16 @@ handles simple commands right on your computer — "open Notes", "Chrome kholo",
 
 ## What it can do
 
+Use **Companion** in the top bar to keep a floating JARVIS window on your desktop.
+Its Talk, mic-off, and Stop controls use the same voice session as Mission Control.
+
+To check an OBS recording, open **Companion → Tasks → Folder** and choose the folder
+where OBS saves recordings. Click **Check audio** or **Check & open**. With Gemini
+connected, you can also ask JARVIS to check the latest recording by voice. JARVIS
+measures up to the first 30 seconds of each audio track locally and reports signal
+levels. A track labeled “Mic” helps identify the source. Audio energy alone cannot
+confirm speech in a mixed track.
+
 - **Voice:** natural conversation through Gemini Live; interrupt it any time.
 - **Your computer:** open and switch apps, type, click, scroll, shortcuts; multi-step
   screen tasks ("open ChatGPT and ask…") run in the background.

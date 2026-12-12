@@ -136,7 +136,9 @@ def run_desktop(runtime: CoreRuntime) -> int:
     if isinstance(root, QWindow):
         main_window.append(root)
     for window in app.topLevelWindows():
-        if window.title().endswith((" approval", " screen indicator", " volume indicator")):
+        if window.title().endswith(
+            (" approval", " screen indicator", " volume indicator", " companion")
+        ):
             make_overlay(window)
     if tray is not None:
         # QML decides on close: quit (default) or hide to the menu bar (setting).

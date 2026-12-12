@@ -210,6 +210,16 @@ ApplicationWindow {
     MailConnectDialog { id: mailDialog }
     MailDialog {}
     LicenseDialog { id: licenseDialog }
+    DesktopCompanion {
+        visible: !!(settingsModel.values.appearance || {}).floating_companion
+                 && (root.visible || !!(settingsModel.values.general || {}).keep_in_menu_bar)
+                 && !licenseDialog.needed
+        onOpenDashboard: {
+            root.showNormal()
+            root.raise()
+            root.requestActivate()
+        }
+    }
     UpdateReadyCard {}
     SetupDialog {
         visible: setupModel.needed && !licenseDialog.needed

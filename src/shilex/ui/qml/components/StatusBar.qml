@@ -100,6 +100,14 @@ Rectangle {
             }
             Text { id: date; Layout.alignment: Qt.AlignRight; text: Qt.formatDate(new Date(), "ddd, dd MMM").toUpperCase(); color: Theme.textFaint; font.pixelSize: Theme.fontCaption; font.letterSpacing: 1 }
         }
+        AppButton {
+            objectName: "desktopCompanionToggle"
+            readonly property bool pinned: !!(settingsModel.values.appearance || {}).floating_companion
+            text: pinned ? "Companion on" : "Companion"
+            iconName: "pin"
+            kind: pinned ? "secondary" : "ghost"
+            onClicked: core.updateSetting("appearance", "floating_companion", !pinned)
+        }
         Text {
             visible: bar.width >= 1400 && (statusModel.version === "" || statusModel.version.startsWith("0."))
             text: "BETA"

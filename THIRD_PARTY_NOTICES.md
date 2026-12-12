@@ -22,6 +22,7 @@ from the runtime dependency closure (development tools are excluded).
 |---------|---------|---------|
 | annotated-types | 0.8.0 | MIT |
 | anyio | 4.15.1 | MIT |
+| av | 19.1.0 | BSD-3-Clause |
 | certifi | 2026.7.22 | Mozilla Public License 2.0 (MPL 2.0) |
 | cffi | 2.1.1 | MIT-0 |
 | charset-normalizer | 3.5.2 | MIT |

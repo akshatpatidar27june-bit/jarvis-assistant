@@ -196,6 +196,11 @@ class CoreBridge(QObject, PageSlots):
     def sendText(self, text: str) -> None:
         self._call(lambda g: g.send_text(text))
 
+    @Slot(QUrl)
+    def setRecordingsFolder(self, folder: QUrl) -> None:
+        if folder.isLocalFile():
+            self.updateSetting("recordings", "folder", folder.toLocalFile())
+
     @Slot(str, "QVariantList")
     def runRehearsal(self, routine_id: str, steps: list[str]) -> None:
         self._call(

@@ -172,7 +172,7 @@ async def build_core(options: CoreOptions) -> Core:
         return (await diagnostics.run_all()).to_text()
 
     for spec in [
-        *builtin_tools(),
+        *builtin_tools(recordings_folder=lambda: settings.current.recordings.folder),
         *gmail_tools(gmail, contacts),
         *compose_tools(platform.urls.open, contacts),
         *calendar_tools(calendar, contacts),

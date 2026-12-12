@@ -111,6 +111,11 @@ class PermissionsSettings(_Section):
 class AppearanceSettings(_Section):
     reduce_motion: bool = False
     compact_dashboard: bool = False
+    floating_companion: bool = False
+
+
+class RecordingsSettings(_Section):
+    folder: str = ""
 
 
 class AutomationSettings(_Section):
@@ -180,6 +185,7 @@ class AppSettings(_Section):
     mail: MailSettings = Field(default_factory=MailSettings)
     permissions: PermissionsSettings = Field(default_factory=PermissionsSettings)
     appearance: AppearanceSettings = Field(default_factory=AppearanceSettings)
+    recordings: RecordingsSettings = Field(default_factory=RecordingsSettings)
     automations: AutomationSettings = Field(default_factory=AutomationSettings)
     updates: UpdateSettings = Field(default_factory=UpdateSettings)
     advanced: AdvancedSettings = Field(default_factory=AdvancedSettings)
