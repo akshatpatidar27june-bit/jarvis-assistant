@@ -6,12 +6,12 @@ Rectangle {
     property string text: ""
     property color tone: Theme.textMuted
     property bool pulse: false
-    implicitHeight: 24
+    implicitHeight: 25
     implicitWidth: row.implicitWidth + 18
-    radius: height / 2
-    color: Theme.withAlpha(tone, 0.10)
+    radius: 6
+    color: Theme.withAlpha(tone, 0.065)
     border.width: 1
-    border.color: Theme.withAlpha(tone, 0.28)
+    border.color: Theme.withAlpha(tone, 0.17)
 
     Row {
         id: row
@@ -23,7 +23,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             color: chip.tone
             SequentialAnimation on opacity {
-                running: chip.pulse && !Theme.reduceMotion
+                running: chip.visible && chip.pulse && !Theme.reduceMotion
                 loops: Animation.Infinite
                 NumberAnimation { to: 0.3; duration: 700; easing.type: Easing.InOutSine }
                 NumberAnimation { to: 1.0; duration: 700; easing.type: Easing.InOutSine }

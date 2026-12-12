@@ -28,28 +28,38 @@ GlassPanel {
     Layout.fillWidth: true
     Layout.columnSpan: 2
     implicitHeight: body.implicitHeight + 2 * Theme.pad
-    tint: account.state === "needs_attention" ? Theme.confirm : "transparent"
+    tint: account.state === "needs_attention" ? Theme.confirm
+        : account.state === "connected" ? Theme.withAlpha(Theme.accent, 0.5) : "transparent"
 
     ColumnLayout {
         id: body
         anchors.fill: parent
         anchors.margins: Theme.pad
-        spacing: 10
+        spacing: 14
 
         // Header: click to show or hide the services.
         RowLayout {
             Layout.fillWidth: true
             spacing: 10
-            Text { text: card.expanded ? "▾" : "▸"; color: Theme.textMuted; font.pixelSize: Theme.fontTitle }
+            Rectangle {
+                implicitWidth: 38; implicitHeight: 38; radius: 11
+                color: Theme.withAlpha(Theme.accent, 0.07)
+                border.color: Theme.withAlpha(Theme.accent, 0.14)
+                Icon {
+                    anchors.centerIn: parent; width: 18; height: 18
+                    name: "chevron"; rotation: card.expanded ? 90 : 0; color: Theme.accent
+                    Behavior on rotation { NumberAnimation { duration: Theme.reduceMotion ? 0 : Theme.fast } }
+                }
+            }
             ColumnLayout {
+                Layout.fillWidth: true
                 spacing: 2
                 Text { text: "Google"; color: Theme.text; font.pixelSize: Theme.fontTitle; font.weight: Font.DemiBold }
                 Text {
                     text: "Gmail · Calendar · Contacts · YouTube  —  " + card.onCount + " of " + card.services.length + " on"
-                    color: Theme.textMuted; font.pixelSize: Theme.fontSmall
+                    color: Theme.textMuted; font.pixelSize: Theme.fontSmall; wrapMode: Text.WordWrap; Layout.fillWidth: true
                 }
             }
-            Item { Layout.fillWidth: true }
             StatusChip {
                 text: card.account.state === "connected" ? "Connected"
                     : card.account.state === "needs_attention" ? "Needs attention" : "Not signed in"
@@ -145,7 +155,7 @@ GlassPanel {
                     anchors.margins: 10
                     spacing: 12
                     Rectangle {
-                        width: 8; height: 8; radius: 4
+                        implicitWidth: 8; implicitHeight: 8; radius: 4
                         color: row.on ? card.tone(row.modelData.state) : Theme.textFaint
                     }
                     ColumnLayout {

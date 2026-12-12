@@ -1,0 +1,18 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "JARVIS: Desktop (development)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "shilex",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "preLaunchTask": "JARVIS: Sync environment",
+      "env": {
+        "SHILEX_HOME": "${workspaceFolder}/.shilex-dev"
+      }
+    }
+  ]
+}

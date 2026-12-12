@@ -15,9 +15,13 @@ GlassPanel {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.margins: Theme.pad
-        height: 18
+        height: 26
         spacing: 8
-        Icon { name: card.iconName; color: Theme.textMuted; implicitWidth: 16; implicitHeight: 16 }
+        Rectangle {
+            implicitWidth: 26; implicitHeight: 26; radius: 8
+            color: Theme.withAlpha(Theme.accent, 0.055)
+            Icon { anchors.centerIn: parent; name: card.iconName; color: Theme.accent; width: 14; height: 14 }
+        }
         SectionLabel { text: card.title; Layout.fillWidth: true }
     }
     ColumnLayout {

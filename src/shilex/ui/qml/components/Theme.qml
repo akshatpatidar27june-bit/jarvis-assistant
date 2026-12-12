@@ -4,34 +4,38 @@ import QtQuick
 // Design tokens. Every colour, size and duration in the UI comes from here.
 QtObject {
     // Surfaces
-    readonly property color bg: "#080B11"
-    readonly property color bgRaised: "#0D121A"
-    readonly property color surface: Qt.rgba(1, 1, 1, 0.035)
-    readonly property color surfaceHover: Qt.rgba(1, 1, 1, 0.06)
-    readonly property color surfaceStrong: Qt.rgba(1, 1, 1, 0.085)
-    readonly property color border: Qt.rgba(1, 1, 1, 0.075)
-    readonly property color borderStrong: Qt.rgba(1, 1, 1, 0.14)
+    readonly property color bg: "#080D0F"
+    readonly property color bgRaised: "#0D1417"
+    readonly property color panel: "#10191C"
+    readonly property color panelRaised: "#152125"
+    readonly property color surface: Qt.rgba(0.72, 0.86, 0.83, 0.035)
+    readonly property color surfaceHover: Qt.rgba(0.72, 0.86, 0.83, 0.075)
+    readonly property color surfaceStrong: Qt.rgba(0.72, 0.86, 0.83, 0.10)
+    readonly property color border: Qt.rgba(0.72, 0.86, 0.83, 0.10)
+    readonly property color borderStrong: Qt.rgba(0.72, 0.86, 0.83, 0.22)
 
     // Text
-    readonly property color text: "#E9EEF6"
-    readonly property color textMuted: "#9AA7BA"
-    readonly property color textFaint: "#627086"
+    readonly property color text: "#EDF3ED"
+    readonly property color textMuted: "#A0B4B3"
+    readonly property color textFaint: "#758C8E"
 
     // Accents / states
-    readonly property color accent: "#5EEAD4"
-    readonly property color idle: "#5EEAD4"
-    readonly property color listening: "#38BDF8"
-    readonly property color thinking: "#A78BFA"
-    readonly property color speaking: "#7DD3FC"
-    readonly property color executing: "#60A5FA"
-    readonly property color confirm: "#FBBF24"
-    readonly property color success: "#4ADE80"
-    readonly property color danger: "#F87171"
-    readonly property color offline: "#64748B"
+    readonly property color accent: "#A5F3CF"
+    readonly property color gold: "#D9B782"
+    readonly property color idle: "#A5F3CF"
+    readonly property color listening: "#7DE7DC"
+    readonly property color thinking: "#BAACF0"
+    readonly property color speaking: "#C7F5E8"
+    readonly property color executing: "#94C8EF"
+    readonly property color confirm: "#F0C479"
+    readonly property color success: "#A5F3CF"
+    readonly property color danger: "#F49A91"
+    readonly property color offline: "#809297"
 
     // Shape & rhythm
-    readonly property int radius: 14
-    readonly property int radiusSmall: 9
+    readonly property int radius: 16
+    readonly property int radiusSmall: 8
+    readonly property int radiusLarge: 24
     readonly property int gap: 12
     readonly property int pad: 16
 
@@ -40,8 +44,9 @@ QtObject {
     readonly property int fontSmall: 12
     readonly property int fontBody: 13
     readonly property int fontTitle: 15
-    readonly property int fontHeading: 20
-    readonly property int fontDisplay: 26
+    readonly property int fontHeading: 22
+    readonly property int fontDisplay: 30
+    readonly property string fontFamily: Qt.platform.os === "osx" ? "SF Pro Display" : Qt.platform.os === "windows" ? "Segoe UI" : "DejaVu Sans"
     readonly property string mono: Qt.platform.os === "osx" ? "Menlo" : Qt.platform.os === "windows" ? "Consolas" : "monospace"
 
     // Motion

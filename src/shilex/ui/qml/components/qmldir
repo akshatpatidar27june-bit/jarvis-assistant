@@ -31,3 +31,10 @@ SetupDialog 1.0 SetupDialog.qml
 MailConnectDialog 1.0 MailConnectDialog.qml
 MailDialog 1.0 MailDialog.qml
 UpdateReadyCard 1.0 UpdateReadyCard.qml
+AmbientField 1.0 AmbientField.qml
+VoiceScope 1.0 VoiceScope.qml
+PresencePanel 1.0 PresencePanel.qml
+PageHeader 1.0 PageHeader.qml
+EmptyState 1.0 EmptyState.qml
+AvatarGeometry 1.0 AvatarGeometry.qml
+AvatarPainter 1.0 AvatarPainter.qml

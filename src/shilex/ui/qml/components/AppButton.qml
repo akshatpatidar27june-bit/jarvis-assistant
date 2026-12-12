@@ -6,12 +6,13 @@ Button {
     property string kind: "secondary"   // primary | secondary | danger | ghost
     property color accent: kind === "danger" ? Theme.danger : Theme.accent
     property string iconName: ""
-    implicitHeight: 36
+    implicitHeight: 38
     leftPadding: 16
     rightPadding: 16
     font.pixelSize: Theme.fontBody
     font.weight: Font.DemiBold
     hoverEnabled: true
+    Accessible.name: text
 
     contentItem: Row {
         spacing: 8
@@ -46,9 +47,9 @@ Button {
                 return control.hovered ? Theme.withAlpha(Theme.danger, 0.16) : Theme.withAlpha(Theme.danger, 0.08)
             return control.down ? Theme.surfaceStrong : control.hovered ? Theme.surfaceHover : Theme.surface
         }
-        border.width: control.kind === "primary" || control.kind === "ghost" ? 0 : 1
-        border.color: control.kind === "danger" ? Theme.withAlpha(Theme.danger, 0.4)
+        border.width: control.activeFocus ? 2 : control.kind === "primary" || control.kind === "ghost" ? 0 : 1
+        border.color: control.activeFocus ? Theme.text : control.kind === "danger" ? Theme.withAlpha(Theme.danger, 0.4)
                      : control.activeFocus ? Theme.accent : Theme.borderStrong
-        Behavior on color { ColorAnimation { duration: Theme.fast } }
+        Behavior on color { ColorAnimation { duration: Theme.reduceMotion ? 0 : Theme.fast } }
     }
 }

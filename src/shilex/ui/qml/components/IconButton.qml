@@ -11,15 +11,16 @@ AbstractButton {
     implicitWidth: 40
     implicitHeight: 40
     hoverEnabled: true
+    Accessible.name: tip
 
     background: Rectangle {
         radius: Theme.radiusSmall
         color: control.active ? Theme.withAlpha(control.activeColor, 0.16)
              : control.down ? Theme.surfaceStrong
              : control.hovered ? Theme.surfaceHover : "transparent"
-        border.width: control.active ? 1 : 0
-        border.color: Theme.withAlpha(control.activeColor, 0.5)
-        Behavior on color { ColorAnimation { duration: Theme.fast } }
+        border.width: control.activeFocus ? 2 : control.active ? 1 : 0
+        border.color: control.activeFocus ? Theme.accent : Theme.withAlpha(control.activeColor, 0.5)
+        Behavior on color { ColorAnimation { duration: Theme.reduceMotion ? 0 : Theme.fast } }
     }
     contentItem: Item {
         Icon {

@@ -12,8 +12,8 @@ ApplicationWindow {
     // and a taller window would hide the command bar (mic button, text box) below the screen.
     readonly property int roomW: Screen.desktopAvailableWidth > 0 ? Screen.desktopAvailableWidth - 40 : 1380
     readonly property int roomH: Screen.desktopAvailableHeight > 0 ? Screen.desktopAvailableHeight - 60 : 880
-    width: Math.min(1380, roomW)
-    height: Math.min(880, roomH)
+    width: Math.min(1460, roomW)
+    height: Math.min(900, roomH)
     minimumWidth: Math.min(1040, roomW)
     minimumHeight: Math.min(680, roomH)
     visible: true
@@ -24,6 +24,7 @@ ApplicationWindow {
     title: statusModel.appName
     color: Theme.bg
     property int currentPage: 0
+    font.family: Theme.fontFamily
 
     // The assistant can show its own pages ("Connections kholo").
     Connections {
@@ -63,32 +64,7 @@ ApplicationWindow {
     palette.toolTipText: Theme.text
     palette.placeholderText: Theme.textFaint
 
-    // Ambient background: faint glow tinted by the assistant state.
-    Rectangle {
-        anchors.fill: parent
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: "#0A0E16" }
-            GradientStop { position: 1.0; color: Theme.bg }
-        }
-    }
-    Shape {
-        id: ambient
-        x: 64 + 150 - 450; y: 44 + 180 - 450
-        width: 900; height: 900
-        property color tone: Theme.stateColor(statusModel.assistantState)
-        Behavior on tone { ColorAnimation { duration: Theme.slow } }
-        ShapePath {
-            strokeWidth: -1
-            fillGradient: RadialGradient {
-                centerX: 450; centerY: 450; centerRadius: 450
-                focalX: 450; focalY: 450
-                GradientStop { position: 0.0; color: Theme.withAlpha(ambient.tone, 0.10) }
-                GradientStop { position: 0.45; color: Theme.withAlpha(ambient.tone, 0.03) }
-                GradientStop { position: 1.0; color: Theme.withAlpha(ambient.tone, 0.0) }
-            }
-            PathRectangle { x: 0; y: 0; width: 900; height: 900 }
-        }
-    }
+    AmbientField { anchors.fill: parent }
 
     Shortcut { sequences: ["Esc"]; onActivated: core.interrupt() }
     // Window-only fallback; the system-wide shortcut (global_hotkey.py) takes over when available.
@@ -115,6 +91,8 @@ ApplicationWindow {
             spacing: 0
 
             NavRail {
+                compact: root.width < 1200
+                Layout.preferredWidth: implicitWidth
                 Layout.fillHeight: true
                 currentIndex: root.currentPage
                 onSelected: (i) => root.currentPage = i

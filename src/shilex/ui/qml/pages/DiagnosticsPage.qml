@@ -14,21 +14,26 @@ Item {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 24
+        anchors.margins: width < 780 ? 18 : 26
         spacing: 16
+        PageHeader {
+            Layout.fillWidth: true
+            section: "05 / System observatory"
+            title: "Diagnostics"
+            iconName: "pulse"
+            metaText: diagnosticsModel.running ? "CHECKS IN PROGRESS" : diagnosticsModel.results.length + " CHECKS"
+            description: "A clear view of your assistant's connections, devices and permissions."
+        }
         RowLayout {
             Layout.fillWidth: true
-            ColumnLayout {
+            spacing: 10
+            Text {
                 Layout.fillWidth: true
-                spacing: 4
-                Text { text: "Diagnostics"; color: Theme.text; font.pixelSize: Theme.fontDisplay; font.weight: Font.DemiBold }
-                Text {
-                    text: diagnosticsModel.running ? "Running checks…"
-                        : diagnosticsModel.generatedAt !== "" ? "Last run at " + diagnosticsModel.generatedAt : ""
-                    color: Theme.textMuted; font.pixelSize: Theme.fontBody
-                }
+                text: diagnosticsModel.running ? "Running checks…"
+                    : diagnosticsModel.generatedAt !== "" ? "Last run · " + diagnosticsModel.generatedAt : "Ready for a system check"
+                color: Theme.textMuted; font.pixelSize: Theme.fontSmall
+                wrapMode: Text.WordWrap
             }
-            Item { Layout.fillWidth: true }
             AppButton { text: "Run again"; iconName: "refresh"; enabled: !diagnosticsModel.running; onClicked: core.runDiagnostics() }
             AppButton {
                 text: "Report a problem"; iconName: "send"
@@ -41,29 +46,57 @@ Item {
                 onClicked: core.copyText(diagnosticsModel.reportText)
             }
         }
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 10
+            StatusChip {
+                text: diagnosticsModel.results.filter(r => r.status === "ok").length + " PASSED"
+                tone: Theme.success
+            }
+            StatusChip {
+                text: diagnosticsModel.results.filter(r => r.status === "warn").length + " WARNINGS"
+                tone: Theme.confirm
+            }
+            StatusChip {
+                text: diagnosticsModel.results.filter(r => r.status === "fail").length + " FAILED"
+                tone: diagnosticsModel.results.some(r => r.status === "fail") ? Theme.danger : Theme.textFaint
+            }
+            StatusChip {
+                visible: diagnosticsModel.results.some(r => r.status === "skipped")
+                text: diagnosticsModel.results.filter(r => r.status === "skipped").length + " SKIPPED"
+                tone: Theme.textFaint
+            }
+            Item { Layout.fillWidth: true }
+        }
         GlassPanel {
             Layout.fillWidth: true
             Layout.fillHeight: true
             ListView {
+                id: checks
                 anchors.fill: parent
                 anchors.margins: 8
                 clip: true
                 model: diagnosticsModel.results
+                ScrollBar.vertical: ScrollBar {}
                 delegate: Rectangle {
                     required property var modelData
                     required property int index
                     width: ListView.view.width
-                    height: row.implicitHeight + 20
-                    color: index % 2 ? "transparent" : Qt.rgba(1, 1, 1, 0.015)
-                    radius: 8
+                    height: row.implicitHeight + 28
+                    color: index % 2 ? "transparent" : Theme.surface
+                    radius: Theme.radiusSmall
                     RowLayout {
                         id: row
                         anchors.fill: parent
                         anchors.leftMargin: 14
                         anchors.rightMargin: 14
                         spacing: 14
-                        Icon { name: page.glyph(modelData.status); color: page.tone(modelData.status); implicitWidth: 18; implicitHeight: 18 }
-                        Text { text: modelData.label; color: Theme.text; font.pixelSize: Theme.fontBody; font.weight: Font.Medium; Layout.preferredWidth: 170 }
+                        Rectangle {
+                            implicitWidth: 30; implicitHeight: 30; radius: 9
+                            color: Theme.withAlpha(page.tone(modelData.status), 0.08)
+                            Icon { anchors.centerIn: parent; name: page.glyph(modelData.status); color: page.tone(modelData.status); width: 17; height: 17 }
+                        }
+                        Text { text: modelData.label; color: Theme.text; font.pixelSize: Theme.fontBody; font.weight: Font.Medium; Layout.preferredWidth: page.width < 900 ? 125 : 170; wrapMode: Text.WordWrap }
                         ColumnLayout {
                             Layout.fillWidth: true
                             spacing: 2
@@ -77,6 +110,13 @@ Item {
                         }
                         Text { text: modelData.duration_ms + " ms"; color: Theme.textFaint; font.pixelSize: Theme.fontCaption; font.family: Theme.mono }
                     }
+                }
+                EmptyState {
+                    anchors.fill: parent
+                    visible: checks.count === 0
+                    iconName: "pulse"
+                    title: diagnosticsModel.running ? "Checking your systems" : "Ready when you are"
+                    description: diagnosticsModel.running ? "Results appear here as each check completes." : "Run a check to see the current state of your assistant."
                 }
             }
         }

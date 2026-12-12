@@ -5,6 +5,15 @@ everything below is covered by automated tests (`uv run pytest`).
 
 ## Done
 
+**Desktop visual refresh (2026-12-12).** Humanoid assistant presence with state,
+audio and gesture reactions; graphite/mint/amber control centre; all six pages
+and Settings sections restyled; readable compact layouts, scrollable task steps,
+keyboard focus and reduced-motion support. This is a presentation update: AI,
+voice pipeline, tools, permissions, data storage and the existing bridge actions
+retain their behavior. Native UI regression tests and scripted screenshot review
+are included. Real Windows/macOS microphone and integration smoke tests remain a
+release check. See [CONTROL_CENTRE.md](CONTROL_CENTRE.md).
+
 **Foundation (M1).** Desktop shell and Mission Control UI, assistant state
 machine, Gemini Live provider + reconnect supervisor, mic pipeline with local
 speech gate, tool registry, task engine + timeline, confirmation engine

@@ -42,7 +42,7 @@ ColumnLayout {
         }
         SettingRow {
             label: "Forget conversation history"
-            description: "Deletes the saved conversations on this Mac. Memory items stay (Memory page)."
+            description: "Deletes the saved conversations on this computer. Memory items stay (Memory page)."
             AppButton { text: "Forget"; kind: "danger"; onClicked: core.forgetHistory() }
         }
     }

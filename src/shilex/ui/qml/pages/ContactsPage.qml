@@ -9,7 +9,7 @@ Item {
     id: page
 
     component Input: TextField {
-        implicitHeight: 38
+        implicitHeight: 40
         color: Theme.text
         placeholderTextColor: Theme.textFaint
         font.pixelSize: Theme.fontBody
@@ -35,60 +35,60 @@ Item {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 24
+        anchors.margins: width < 780 ? 18 : 26
         spacing: 16
 
+        PageHeader {
+            Layout.fillWidth: true
+            section: "03 / Your people"
+            title: "Contacts"
+            iconName: "users"
+            metaText: contactsModel.items.length + " CONTACTS SHOWN"
+            description: (statusModel.googleSignIn ? "Google Contacts and the nicknames you choose, together in one place. " : "Your people and the names you use for them. ")
+                + "Frequent contacts are marked ★. Stored on this computer."
+        }
         RowLayout {
             Layout.fillWidth: true
-            ColumnLayout {
-                spacing: 4
-                Text { text: "Contacts"; color: Theme.text; font.pixelSize: Theme.fontDisplay; font.weight: Font.DemiBold }
-                Text {
-                    text: (statusModel.googleSignIn ? "Your Google Contacts, kept in sync, plus nicknames you give people. "
-                                                    : "People you save, with their nicknames. ")
-                          + "Stored only on this computer. People you message often are marked ★ and picked first when names clash."
-                    color: Theme.textMuted; font.pixelSize: Theme.fontBody
-                    wrapMode: Text.WordWrap; Layout.preferredWidth: 640
-                }
-            }
-            Item { Layout.fillWidth: true }
+            spacing: 12
             Input {
                 id: search
-                Layout.preferredWidth: 260
+                Layout.fillWidth: true
+                Layout.maximumWidth: 470
                 placeholderText: "Search name, nickname or number…"
+                Accessible.name: "Search contacts"
                 onTextChanged: searchTimer.restart()
                 Timer { id: searchTimer; interval: 250; onTriggered: core.refreshContacts(search.text) }
             }
-        }
-
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: 10
-            Text {
-                text: page.syncedText()
-                color: contactsModel.problem ? Theme.confirm : Theme.textMuted
-                font.pixelSize: Theme.fontSmall
-                Layout.fillWidth: true
-                wrapMode: Text.WordWrap
-            }
+            Item { Layout.fillWidth: true }
             AppButton {
                 text: "Sync now"
+                iconName: "refresh"
                 enabled: contactsModel.googleConnected && contactsModel.enabled
                 onClicked: core.syncContacts()
             }
         }
 
-        Text {
-            visible: contactsModel.items.length === 0
-            text: search.text ? "No one matches “" + search.text + "”." : "No contacts yet."
-            color: Theme.textFaint; font.pixelSize: Theme.fontBody
+        GlassPanel {
+            Layout.fillWidth: true
+            implicitHeight: syncStatus.implicitHeight + 24
+            tint: contactsModel.problem ? Theme.confirm : "transparent"
+            Text {
+                id: syncStatus
+                anchors.fill: parent
+                anchors.margins: 12
+                text: page.syncedText()
+                color: contactsModel.problem ? Theme.confirm : Theme.textMuted
+                font.pixelSize: Theme.fontSmall
+                wrapMode: Text.WordWrap
+            }
         }
 
         ListView {
+            id: contactsList
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
-            spacing: 8
+            spacing: 10
             model: contactsModel.items
             ScrollBar.vertical: ScrollBar {}
 
@@ -105,13 +105,34 @@ Item {
                     anchors.margins: 12
                     spacing: 6
                     RowLayout {
-                        spacing: 8
+                        spacing: 12
                         Layout.fillWidth: true
+                        Rectangle {
+                            implicitWidth: 36; implicitHeight: 36; radius: 12
+                            color: Theme.withAlpha(Theme.accent, 0.08)
+                            border.color: Theme.withAlpha(Theme.accent, 0.16)
+                            Text {
+                                anchors.centerIn: parent
+                                text: (card.modelData.name || "?").slice(0, 1).toUpperCase()
+                                color: Theme.accent; font.pixelSize: Theme.fontTitle; font.weight: Font.Medium
+                            }
+                        }
                         Text {
                             text: (card.modelData.frequent ? "★ " : "") + card.modelData.name
                             color: Theme.text; font.pixelSize: Theme.fontBody; font.weight: Font.DemiBold
+                            Layout.fillWidth: true; elide: Text.ElideRight
                         }
                         StatusChip { text: card.modelData.source === "own" ? statusModel.assistantName : "Google"; tone: Theme.textMuted }
+                        AppButton {
+                            visible: !card.adding
+                            text: "Add nickname"
+                            onClicked: { card.adding = true; nick.forceActiveFocus() }
+                        }
+                    }
+                    Flow {
+                        Layout.fillWidth: true
+                        spacing: 6
+                        visible: card.modelData.nicknames.length > 0
                         Repeater {
                             model: card.modelData.nicknames
                             StatusChip {
@@ -125,12 +146,6 @@ Item {
                                     onClicked: core.removeNickname(card.modelData.id, parent.modelData)
                                 }
                             }
-                        }
-                        Item { Layout.fillWidth: true }
-                        AppButton {
-                            visible: !card.adding
-                            text: "Add nickname"
-                            onClicked: { card.adding = true; nick.forceActiveFocus() }
                         }
                     }
                     Text {
@@ -158,6 +173,15 @@ Item {
                         AppButton { text: "Cancel"; onClicked: { nick.text = ""; card.adding = false } }
                     }
                 }
+            }
+            EmptyState {
+                anchors.fill: parent
+                visible: contactsList.count === 0
+                iconName: "users"
+                title: search.text ? "No matching people" : "Your people, one place"
+                description: search.text ? "No one matches “" + search.text + "”. Try a name, nickname or number."
+                    : statusModel.googleSignIn ? "Connect Google in Connections to bring in your contacts. Your saved nicknames will appear here."
+                    : "Contacts you save with the assistant will appear here, along with the nicknames you give them."
             }
         }
     }

@@ -25,10 +25,15 @@ Item {
         visible: cards.length > 0
         Layout.fillWidth: true
         spacing: 10
-        SectionLabel { id: heading }
+        RowLayout {
+            Layout.fillWidth: true
+            SectionLabel { id: heading }
+            Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.border; Layout.leftMargin: 8 }
+            Text { text: section.cards.length.toString().padStart(2, "0"); color: Theme.textFaint; font.family: Theme.mono; font.pixelSize: Theme.fontCaption }
+        }
         GridLayout {
             Layout.fillWidth: true
-            columns: Math.max(1, Math.floor(width / 340))
+            columns: width >= 720 ? 2 : 1
             columnSpacing: 14
             rowSpacing: 14
             Repeater {
@@ -44,20 +49,19 @@ Item {
 
     ScrollView {
         anchors.fill: parent
-        anchors.margins: 24
+        anchors.margins: width < 780 ? 18 : 26
         contentWidth: availableWidth
+        clip: true
         ColumnLayout {
             width: parent.width
             spacing: 22
-            ColumnLayout {
-                spacing: 6
+            PageHeader {
                 Layout.fillWidth: true
-                Text { text: "Connections"; color: Theme.text; font.pixelSize: Theme.fontDisplay; font.weight: Font.DemiBold }
-                Text {
-                    text: "Services " + statusModel.assistantName + " can use. Accounts connect with their own sign-in — never your password. "
-                          + "Turn a switch off and " + statusModel.assistantName + " stops using that service completely."
-                    color: Theme.textMuted; font.pixelSize: Theme.fontBody; wrapMode: Text.WordWrap; Layout.fillWidth: true
-                }
+                section: "04 / Service network"
+                title: "Connections"
+                iconName: "link"
+                metaText: page.all.filter(c => c.state === "connected").length + " CONNECTED"
+                description: "The services " + statusModel.assistantName + " can use. Connect your accounts, test access and choose which services stay active."
             }
             Section { title: "AI"; cards: page.pick(page.aiIds) }
             ColumnLayout {
@@ -73,6 +77,12 @@ Item {
             }
             Section { title: "Messages & email"; cards: page.pick(page.messageIds) }
             Section { title: "Other"; cards: page.others }
+            Text {
+                Layout.fillWidth: true
+                text: "Accounts use their own sign-in. Turning a service off stops the assistant from using it."
+                color: Theme.textFaint; font.pixelSize: Theme.fontSmall; wrapMode: Text.WordWrap
+                Layout.bottomMargin: 8
+            }
         }
     }
 }

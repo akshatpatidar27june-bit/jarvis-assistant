@@ -28,17 +28,31 @@ GlassPanel {
     // A Python tuple arrives as a list-like value; copy it into a plain JS array.
     readonly property var accounts: connector.accounts ? Array.from(connector.accounts) : []
     Layout.fillWidth: true
-    implicitHeight: Math.max(176, body.implicitHeight + 2 * Theme.pad)
-    tint: connector.state === "needs_attention" ? Theme.confirm : "transparent"
+    implicitHeight: Math.max(194, body.implicitHeight + 2 * Theme.pad)
+    tint: connector.state === "needs_attention" ? Theme.confirm
+        : connector.state === "connected" ? Theme.withAlpha(Theme.accent, 0.5) : "transparent"
 
     ColumnLayout {
         id: body
         anchors.fill: parent
         anchors.margins: Theme.pad
-        spacing: 8
+        spacing: 12
         RowLayout {
             Layout.fillWidth: true
-            Text { text: card.connector.name; color: Theme.text; font.pixelSize: Theme.fontTitle; font.weight: Font.DemiBold; Layout.fillWidth: true }
+            spacing: 10
+            Rectangle {
+                implicitWidth: 30; implicitHeight: 30; radius: 9
+                color: Theme.withAlpha(card.on ? Theme.accent : Theme.textFaint, 0.08)
+                border.color: Theme.withAlpha(card.on ? Theme.accent : Theme.textFaint, 0.12)
+                Icon {
+                    anchors.centerIn: parent; width: 17; height: 17
+                    name: ["gemini", "anthropic", "openai"].includes(card.connector.id) ? "memory"
+                        : card.connector.id === "brave_search" ? "screen"
+                        : card.connector.id === "mail" ? "mail" : "link"
+                    color: card.on ? Theme.accent : Theme.textFaint
+                }
+            }
+            Text { text: card.connector.name; color: Theme.text; font.pixelSize: Theme.fontTitle; font.weight: Font.DemiBold; Layout.fillWidth: true; elide: Text.ElideRight }
             StatusChip {
                 text: card.on ? card.label(card.connector.state) : "Off"
                 tone: card.on ? card.tone(card.connector.state) : Theme.textFaint
@@ -51,7 +65,7 @@ GlassPanel {
                 ToolTip.text: checked ? "Turn off: " + statusModel.assistantName + " won't use this" : "Turn on"
             }
         }
-        Text { text: card.connector.description; color: Theme.textMuted; font.pixelSize: Theme.fontSmall }
+        Text { text: card.connector.description; color: Theme.textMuted; font.pixelSize: Theme.fontSmall; wrapMode: Text.WordWrap; Layout.fillWidth: true }
         Text {
             text: connectionsModel.busyId === card.connector.id
                 ? (card.connector.connect_kind === "qr"
@@ -75,6 +89,7 @@ GlassPanel {
             }
         }
         Item { Layout.fillHeight: true }
+        Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.border }
         RowLayout {
             spacing: 8
             AppButton {

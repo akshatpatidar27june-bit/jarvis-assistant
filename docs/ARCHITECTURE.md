@@ -89,6 +89,33 @@ reply and forces a reconnect after 30 s. Every state change is published.
 by priority: awaiting confirmation › error (brief) › executing › offline ›
 speaking › thinking › success (brief) › listening › idle.
 
+## Desktop presentation (2026-12-12)
+
+The desktop still renders the same `CoreBridge` and view models. `Main.qml` keeps
+the six page indices, keyboard shortcuts, connection dialogs, confirmation drawer,
+floating approval window and command bar. The presentation is shared by macOS and
+Windows; no platform service or command gateway changes are needed.
+
+`PresencePanel` composes `CoreOrb` (the retained component name), `AvatarGeometry`
+and `AvatarPainter` into an original procedural humanoid portrait. Existing
+`assistantState`, `micLevel`, `speakerLevel`, `gestureSerial` and `handVisible`
+properties drive its appearance. Its face, neck and torso are visualisations, not
+additional sensors or capabilities. The voice scopes show the existing audio
+level envelope; device vitals come from `DashboardViewModel`.
+
+The portrait timer is bounded to approximately 29 frames per second and pauses
+when hidden or minimized. The existing **Reduce motion** setting stops autonomous
+movement; state changes and current audio levels still render. Geometry and
+static lighting are cached. All artwork is native QML/Canvas, so release resources
+continue to be collected by the existing QML packer, with no new dependencies.
+
+Mission Control has a compact **Overview** switch for reaching the existing
+calendar, mail, device, connections and activity cards at smaller widths. Task
+steps and settings navigation scroll. The shared theme, controls, page headers
+and empty states cover Memory, Contacts, Connections, Diagnostics and every
+Settings section. See [CONTROL_CENTRE.md](CONTROL_CENTRE.md) for review commands
+and verification boundaries.
+
 ## Storage
 
 Paths come from `platformdirs` (override with `SHILEX_HOME`):

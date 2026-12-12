@@ -9,7 +9,7 @@ Item {
     readonly property var categories: ["preference", "fact", "person", "routine"]
 
     component Input: TextField {
-        implicitHeight: 38
+        implicitHeight: 40
         color: Theme.text
         placeholderTextColor: Theme.textFaint
         font.pixelSize: Theme.fontBody
@@ -22,34 +22,40 @@ Item {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 24
+        anchors.margins: width < 780 ? 18 : 26
         spacing: 16
 
+        PageHeader {
+            Layout.fillWidth: true
+            section: "02 / Personal context"
+            title: "Memory"
+            iconName: "memory"
+            metaText: "STORED ON THIS COMPUTER"
+            description: "The context " + statusModel.assistantName + " remembers about you. Pin a memory to use it in every conversation."
+        }
         RowLayout {
             Layout.fillWidth: true
-            ColumnLayout {
-                spacing: 4
-                Text { text: "Memory"; color: Theme.text; font.pixelSize: Theme.fontDisplay; font.weight: Font.DemiBold }
-                Text {
-                    text: "What " + statusModel.assistantName + " remembers about you. Stored only on this computer. "
-                          + "Pinned items are applied in every conversation."
-                    color: Theme.textMuted; font.pixelSize: Theme.fontBody
-                    wrapMode: Text.WordWrap; Layout.preferredWidth: 640
-                }
-            }
-            Item { Layout.fillWidth: true }
+            spacing: 12
             Input {
                 id: search
-                Layout.preferredWidth: 280
+                Layout.fillWidth: true
+                Layout.maximumWidth: 460
                 placeholderText: "Search memory…"
+                Accessible.name: "Search memory"
                 onTextChanged: searchTimer.restart()
                 Timer { id: searchTimer; interval: 250; onTriggered: core.refreshMemory(search.text) }
+            }
+            Item { Layout.fillWidth: true }
+            Text {
+                text: list.count + (list.count === 1 ? " memory" : " memories") + (search.text ? " found" : " saved")
+                color: Theme.textMuted; font.pixelSize: Theme.fontSmall; font.family: Theme.mono
             }
         }
 
         GlassPanel {
             Layout.fillWidth: true
             implicitHeight: addRow.implicitHeight + 2 * Theme.pad
+            tint: Theme.withAlpha(Theme.accent, 0.5)
             RowLayout {
                 id: addRow
                 anchors.fill: parent
@@ -69,7 +75,7 @@ Item {
                 }
                 AppButton {
                     id: addButton
-                    text: "Add"
+                    text: "Add memory"
                     kind: "primary"
                     enabled: newText.text.trim() !== ""
                     onClicked: {
@@ -108,8 +114,8 @@ Item {
                         spacing: 6
                         RowLayout {
                             spacing: 8
-                            StatusChip { text: card.modelData.category; tone: Theme.textMuted }
-                            StatusChip { visible: card.modelData.pinned; text: "pinned"; tone: Theme.accent }
+                            StatusChip { text: card.modelData.category.toUpperCase(); tone: Theme.textMuted }
+                            StatusChip { visible: card.modelData.pinned; text: "PINNED"; tone: Theme.accent }
                             Text {
                                 text: "Used " + card.modelData.use_count + "×"
                                 color: Theme.textFaint; font.pixelSize: Theme.fontCaption
@@ -176,13 +182,13 @@ Item {
                 }
             }
 
-            Text {
-                anchors.centerIn: parent
+            EmptyState {
+                anchors.fill: parent
                 visible: list.count === 0
-                text: memoryModel.query !== "" ? "Nothing matches “" + memoryModel.query + "”."
-                    : "Nothing remembered yet. Say “yaad rakhna, main mornings mein editing karta hoon”."
-                color: Theme.textMuted
-                font.pixelSize: Theme.fontBody
+                title: memoryModel.query !== "" ? "No matching memories" : "Make this assistant yours"
+                description: memoryModel.query !== "" ? "Nothing matches “" + memoryModel.query + "”. Try a different word."
+                    : "Add a preference, a person or a routine above. You can also say “yaad rakhna, main mornings mein editing karta hoon”."
+                iconName: "memory"
             }
         }
     }

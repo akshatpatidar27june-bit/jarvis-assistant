@@ -1,0 +1,227 @@
+{
+  "sample_data": true,
+  "live_services_used": false,
+  "images": [
+    {
+      "file": "desktop-01-mission-control.png",
+      "width": 1460,
+      "height": 900
+    },
+    {
+      "file": "desktop-02-memory.png",
+      "width": 1460,
+      "height": 900
+    },
+    {
+      "file": "desktop-03-contacts.png",
+      "width": 1460,
+      "height": 900
+    },
+    {
+      "file": "desktop-04-connections.png",
+      "width": 1460,
+      "height": 900
+    },
+    {
+      "file": "desktop-05-diagnostics.png",
+      "width": 1460,
+      "height": 900
+    },
+    {
+      "file": "desktop-06-settings.png",
+      "width": 1460,
+      "height": 900
+    },
+    {
+      "file": "desktop-settings-general.png",
+      "width": 1460,
+      "height": 900
+    },
+    {
+      "file": "desktop-settings-voice.png",
+      "width": 1460,
+      "height": 900
+    },
+    {
+      "file": "desktop-settings-ai.png",
+      "width": 1460,
+      "height": 900
+    },
+    {
+      "file": "desktop-settings-connections.png",
+      "width": 1460,
+      "height": 900
+    },
+    {
+      "file": "desktop-settings-phone-remote.png",
+      "width": 1460,
+      "height": 900
+    },
+    {
+      "file": "desktop-settings-privacy.png",
+      "width": 1460,
+      "height": 900
+    },
+    {
+      "file": "desktop-settings-permissions.png",
+      "width": 1460,
+      "height": 900
+    },
+    {
+      "file": "desktop-settings-appearance.png",
+      "width": 1460,
+      "height": 900
+    },
+    {
+      "file": "desktop-settings-routines.png",
+      "width": 1460,
+      "height": 900
+    },
+    {
+      "file": "desktop-settings-updates.png",
+      "width": 1460,
+      "height": 900
+    },
+    {
+      "file": "desktop-settings-account.png",
+      "width": 1460,
+      "height": 900
+    },
+    {
+      "file": "desktop-settings-advanced.png",
+      "width": 1460,
+      "height": 900
+    },
+    {
+      "file": "compact-01-mission-control.png",
+      "width": 760,
+      "height": 540
+    },
+    {
+      "file": "compact-02-memory.png",
+      "width": 760,
+      "height": 540
+    },
+    {
+      "file": "compact-03-contacts.png",
+      "width": 760,
+      "height": 540
+    },
+    {
+      "file": "compact-04-connections.png",
+      "width": 760,
+      "height": 540
+    },
+    {
+      "file": "compact-05-diagnostics.png",
+      "width": 760,
+      "height": 540
+    },
+    {
+      "file": "compact-06-settings.png",
+      "width": 760,
+      "height": 540
+    },
+    {
+      "file": "compact-settings-general.png",
+      "width": 760,
+      "height": 540
+    },
+    {
+      "file": "compact-settings-voice.png",
+      "width": 760,
+      "height": 540
+    },
+    {
+      "file": "compact-settings-ai.png",
+      "width": 760,
+      "height": 540
+    },
+    {
+      "file": "compact-settings-connections.png",
+      "width": 760,
+      "height": 540
+    },
+    {
+      "file": "compact-settings-phone-remote.png",
+      "width": 760,
+      "height": 540
+    },
+    {
+      "file": "compact-settings-privacy.png",
+      "width": 760,
+      "height": 540
+    },
+    {
+      "file": "compact-settings-permissions.png",
+      "width": 760,
+      "height": 540
+    },
+    {
+      "file": "compact-settings-appearance.png",
+      "width": 760,
+      "height": 540
+    },
+    {
+      "file": "compact-settings-routines.png",
+      "width": 760,
+      "height": 540
+    },
+    {
+      "file": "compact-settings-updates.png",
+      "width": 760,
+      "height": 540
+    },
+    {
+      "file": "compact-settings-account.png",
+      "width": 760,
+      "height": 540
+    },
+    {
+      "file": "compact-settings-advanced.png",
+      "width": 760,
+      "height": 540
+    },
+    {
+      "file": "state-idle.png",
+      "width": 1460,
+      "height": 900
+    },
+    {
+      "file": "state-listening.png",
+      "width": 1460,
+      "height": 900
+    },
+    {
+      "file": "state-thinking.png",
+      "width": 1460,
+      "height": 900
+    },
+    {
+      "file": "state-speaking.png",
+      "width": 1460,
+      "height": 900
+    },
+    {
+      "file": "state-executing.png",
+      "width": 1460,
+      "height": 900
+    },
+    {
+      "file": "state-awaiting_confirmation.png",
+      "width": 1460,
+      "height": 900
+    },
+    {
+      "file": "state-error.png",
+      "width": 1460,
+      "height": 900
+    },
+    {
+      "file": "state-offline.png",
+      "width": 1460,
+      "height": 900
+    }
+  ],
+  "qml_warnings": []
+}

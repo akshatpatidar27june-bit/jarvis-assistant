@@ -330,3 +330,18 @@ Accessibility or input-monitoring permission.
 ## Reporting
 
 Security issues: contact the maintainer privately; do not open public issues.
+
+
+## Desktop portrait and control-centre visuals (2026-12-12)
+
+The humanoid portrait is generated locally from procedural QML geometry. It does
+not read the camera, infer emotions, identify a person or add network requests.
+Its eye, mouth, hand indicator and state colours consume the same existing status
+and audio-level properties as the previous orb. Hand gestures and live screen
+sharing remain explicit existing controls with their existing indicators.
+
+This visual refresh does not alter the command gateway, credential store,
+confirmation engine, allowed origins, recipient selection or approval rules.
+The confirmation drawer and floating approval popup retain their existing
+handlers. Screenshot tooling uses a temporary profile, in-memory credentials,
+a scripted provider and labelled sample data; it does not require user keys.

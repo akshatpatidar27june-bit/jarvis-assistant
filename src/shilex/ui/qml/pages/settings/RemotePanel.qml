@@ -37,21 +37,22 @@ ColumnLayout {
             RowLayout {
                 spacing: 18
                 Rectangle {
-                    width: 220; height: 220; radius: 12; color: "white"
+                    implicitWidth: 220; implicitHeight: 220; radius: 12; color: "white"
                     Image { anchors.centerIn: parent; width: 200; height: 200; source: remoteModel.qr; smooth: false }
                 }
                 ColumnLayout {
                     Layout.fillWidth: true
+                    Layout.minimumWidth: 0
                     spacing: 8
-                    Text { text: "Scan with your phone"; color: Theme.text; font.pixelSize: Theme.fontTitle; font.weight: Font.DemiBold }
+                    Text { text: "Scan with your phone"; color: Theme.text; font.pixelSize: Theme.fontTitle; font.weight: Font.DemiBold; wrapMode: Text.WordWrap; Layout.fillWidth: true }
                     Text {
                         Layout.fillWidth: true; wrapMode: Text.WordWrap
                         color: Theme.textMuted; font.pixelSize: Theme.fontSmall
-                        text: "1. Phone on the same Wi-Fi as this Mac.\n2. Scan, then open the link.\n3. The phone warns the connection isn't private: "
+                        text: "1. Phone on the same Wi-Fi as this computer.\n2. Scan, then open the link.\n3. The phone warns the connection isn't private: "
                               + "tap Show Details / Advanced → visit anyway (this only happens once; the connection is still encrypted).\n"
                               + "4. Add it to your Home Screen for one-tap access."
                     }
-                    Text { text: "Certificate: " + remoteModel.fingerprint; color: Theme.textFaint; font.pixelSize: Theme.fontCaption }
+                    Text { text: "Certificate: " + remoteModel.fingerprint; color: Theme.textFaint; font.pixelSize: Theme.fontCaption; wrapMode: Text.WrapAnywhere; Layout.fillWidth: true }
                     AppButton { text: "Hide"; onClicked: core.closePairing() }
                 }
             }

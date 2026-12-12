@@ -1,0 +1,63 @@
+{
+  "base_commit": "d5badd8fb15c0d1b443499c2edd01056630b5b87",
+  "full_suite": {
+    "passed": 545,
+    "skipped": 17,
+    "deselected": 2,
+    "seconds": 45.79,
+    "command": "QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software uv run --no-sync pytest -q --tb=short"
+  },
+  "affected_ui_rerun_after_final_compact_changes": {
+    "passed": 4,
+    "seconds": 6.18
+  },
+  "original_ui_baseline": {
+    "passed": 9,
+    "source": "HEAD QML extracted into a temporary directory"
+  },
+  "format": {
+    "passed": true,
+    "files": 349,
+    "command": "uv run --no-sync ruff format --check ."
+  },
+  "lint": {
+    "passed": true,
+    "command": "uv run --no-sync ruff check ."
+  },
+  "types": {
+    "passed": true,
+    "source_files": 231,
+    "command": "uv run --no-sync mypy --platform win32"
+  },
+  "module_size": {
+    "passed": true,
+    "command": "uv run --no-sync python scripts/check_module_size.py"
+  },
+  "render": {
+    "images": 44,
+    "qml_warnings": [],
+    "sizes": [
+      [
+        1460,
+        900
+      ],
+      [
+        760,
+        540
+      ]
+    ],
+    "sample_data": true,
+    "live_services_used": false
+  },
+  "function_preservation": {
+    "original_bridge_action_methods_preserved": 48,
+    "backend_python_changed": false,
+    "dependency_pins_changed": false
+  },
+  "limitations": [
+    "Native Windows/macOS hardware, live Gemini and microphone integration were not exercised in this Linux headless environment.",
+    "Default Linux mypy has a pre-existing platform-narrowing error in audio/route.py:56; the Windows-target mypy run passes.",
+    "socksio was installed only in the local virtual environment to support this workspace proxy; project dependencies were not changed.",
+    "Headless environment has no PortAudio library; device-list enumeration logs that expected condition during previews."
+  ]
+}

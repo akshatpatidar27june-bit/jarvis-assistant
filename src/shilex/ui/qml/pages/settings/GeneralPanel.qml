@@ -81,7 +81,7 @@ ColumnLayout {
         title: "Appearance"
         SettingRow {
             label: "Reduce motion"
-            description: "Freeze the core animation and spinners."
+            description: "Keep the avatar and interface still. Assistant state changes remain visible."
             AppSwitch {
                 checked: !!appearance.reduce_motion
                 onToggled: core.updateSetting("appearance", "reduce_motion", checked)

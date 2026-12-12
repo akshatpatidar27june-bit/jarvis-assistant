@@ -1,0 +1,57 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "JARVIS: Sync environment",
+      "type": "process",
+      "command": "uv",
+      "args": [
+        "sync",
+        "--frozen"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "JARVIS: Run app",
+      "type": "process",
+      "command": "uv",
+      "args": [
+        "run",
+        "--frozen",
+        "shilex"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": {
+          "SHILEX_HOME": "${workspaceFolder}/.shilex-dev"
+        }
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "JARVIS: Render UI previews",
+      "type": "process",
+      "command": "uv",
+      "args": [
+        "run",
+        "--frozen",
+        "python",
+        "scripts/preview_control_centre.py",
+        "ui-previews",
+        "--states",
+        "--settings"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": {
+          "QT_QPA_PLATFORM": "offscreen",
+          "QT_QUICK_BACKEND": "software"
+        }
+      },
+      "problemMatcher": []
+    }
+  ]
+}

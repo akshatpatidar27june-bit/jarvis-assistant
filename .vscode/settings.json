@@ -1,0 +1,11 @@
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv",
+  "search.exclude": {
+    ".venv": true,
+    ".app-env": true,
+    ".shilex-dev": true,
+    "build": true,
+    "dist": true,
+    "ui-previews": true
+  }
+}

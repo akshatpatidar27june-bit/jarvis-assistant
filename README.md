@@ -7,7 +7,10 @@ asks ChatGPT for you and much more — and **always asks before anything risky**
 Free and open source (GPL-3.0-only). Your data stays on your computer: keys go in the
 system keychain, history in a local database. No account needed.
 
-![JARVIS](docs/screenshots/confirmation.png)
+![JARVIS — native control-centre preview using sample data](docs/screenshots/control-centre/desktop-01-mission-control.png)
+
+Interface previews, the humanoid portrait states and developer validation:
+[Desktop control-centre guide](docs/CONTROL_CENTRE.md).
 
 > JARVIS is a hobby project by h4harshill. It is not affiliated with or endorsed by
 > Marvel, Disney or any AI company named here.
@@ -49,6 +52,10 @@ handles simple commands right on your computer — "open Notes", "Chrome kholo",
 ## Run from source (developers)
 
 Requirements: [uv](https://docs.astral.sh/uv/) (it installs Python 3.12 for you).
+
+For the prepared source archive and VS Code development workflow, start with
+[START_HERE_VSCODE.md](START_HERE_VSCODE.md). It covers F5 launch, a local development
+profile, checkpoints and the final source handoff to the client.
 
 ```bash
 git clone https://github.com/h4harshill/jarvis-assistant.git && cd jarvis-assistant

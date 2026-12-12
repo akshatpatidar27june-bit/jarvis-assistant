@@ -9,108 +9,99 @@ Item {
     signal manageConnections()
     signal setupRequested()
     readonly property string st: statusModel.assistantState
-    readonly property bool working: st === "executing" || st === "awaiting_confirmation"
-    readonly property bool wide: width >= 1180
-
-    RowLayout {
+    readonly property bool wide: width >= 1120
+    readonly property bool shortView: height < 560
+    property bool showOverview: false
+    ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 18
-        spacing: 18
-
-        // LEFT — assistant core
-        ColumnLayout {
-            Layout.preferredWidth: 260
-            Layout.fillHeight: true
-            spacing: 10
-            Item { Layout.preferredHeight: page.working ? 4 : 30; Behavior on Layout.preferredHeight { NumberAnimation { duration: Theme.slow } } }
-            CoreOrb {
-                Layout.alignment: Qt.AlignHCenter
-                Layout.preferredWidth: page.working ? 170 : 240
-                Layout.preferredHeight: Layout.preferredWidth
-                Behavior on Layout.preferredWidth { NumberAnimation { duration: Theme.slow; easing.type: Easing.OutCubic } }
-                mode: page.st
-                micLevel: statusModel.micLevel
-                speakerLevel: statusModel.speakerLevel
-                gestureSerial: statusModel.gestureSerial
-                handVisible: statusModel.handVisible
+        anchors.margins: page.width < 850 ? 14 : 24
+        spacing: page.shortView ? 12 : 18
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 12
+            ColumnLayout {
+                spacing: 6
+                Text { text: "01 / YOUR WORKSPACE"; color: Theme.gold; font.pixelSize: Theme.fontCaption; font.family: Theme.mono; font.letterSpacing: 1.5 }
+                Text { text: "Mission control"; color: Theme.text; font.pixelSize: page.shortView ? 24 : 30; font.weight: Font.Light; font.letterSpacing: -0.4 }
+                Text { visible: !page.shortView; text: "A familiar voice. A new presence."; color: Theme.textMuted; font.pixelSize: Theme.fontBody }
             }
-            Text {
-                Layout.alignment: Qt.AlignHCenter
-                text: Theme.stateLabel(page.st)
-                color: Theme.stateColor(page.st)
-                font.pixelSize: Theme.fontTitle
-                font.weight: Font.Bold
-                font.letterSpacing: 3
-                Behavior on color { ColorAnimation { duration: Theme.normal } }
+            Item { Layout.fillWidth: true }
+            AppButton {
+                visible: !page.wide
+                text: page.showOverview ? "Conversation" : "Overview"
+                iconName: page.showOverview ? "activity" : "calendar"
+                kind: "ghost"
+                onClicked: page.showOverview = !page.showOverview
             }
-            Text {
-                Layout.alignment: Qt.AlignHCenter
-                Layout.preferredWidth: 240
-                horizontalAlignment: Text.AlignHCenter
-                wrapMode: Text.WordWrap
-                color: Theme.textMuted
-                font.pixelSize: Theme.fontSmall
-                text: statusModel.stateDetail !== "" ? statusModel.stateDetail
-                    : page.st === "listening" ? (statusModel.userSpeaking ? "Hearing you…" : "Go ahead, I'm listening")
-                    : page.st === "idle" ? "Press the mic or type a command"
-                    : ""
+            ColumnLayout {
+                visible: page.wide
+                spacing: 5
+                Text { Layout.alignment: Qt.AlignRight; text: "DESKTOP ASSISTANT"; color: Theme.textFaint; font.pixelSize: Theme.fontCaption; font.letterSpacing: 1.4 }
+                Text { Layout.alignment: Qt.AlignRight; text: statusModel.model || "Choose your AI in Settings"; color: Theme.textMuted; font.pixelSize: Theme.fontSmall; font.family: Theme.mono; elide: Text.ElideRight; Layout.maximumWidth: 330 }
             }
-            Item { Layout.fillHeight: true }
         }
-
-        // CENTER — setup, current task, conversation
-        ColumnLayout {
+        RowLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            spacing: 14
-
-            GlassPanel {
-                visible: statusModel.needsSetup
-                Layout.fillWidth: true
-                implicitHeight: 76
-                tint: Theme.accent
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.margins: Theme.pad
-                    spacing: 14
-                    Icon { name: "key"; color: Theme.accent; implicitWidth: 24; implicitHeight: 24 }
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: 2
-                        Text { text: "Connect Gemini to start talking"; color: Theme.text; font.pixelSize: Theme.fontTitle; font.weight: Font.DemiBold }
-                        Text { text: "Quick actions (⚡) already work without it."; color: Theme.textMuted; font.pixelSize: Theme.fontSmall }
-                    }
-                    AppButton { text: "Add API key"; kind: "primary"; onClicked: page.setupRequested() }
-                }
-            }
-
-            TaskTimeline {
-                visible: tasksModel.hasCurrent
-                Layout.fillWidth: true
-                Layout.preferredHeight: implicitHeight
-            }
-
-            TranscriptView {
-                Layout.fillWidth: true
+            spacing: 16
+            PresencePanel {
+                Layout.preferredWidth: page.width < 850 ? 242 : page.wide ? 350 : 320
+                Layout.minimumWidth: 210
                 Layout.fillHeight: true
             }
-        }
-
-        // RIGHT — personal dashboard
-        ScrollView {
-            visible: page.wide
-            Layout.preferredWidth: 300
-            Layout.fillHeight: true
-            contentWidth: availableWidth
-            clip: true
             ColumnLayout {
-                width: parent.width
+                visible: page.wide || !page.showOverview
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                Layout.minimumWidth: 245
                 spacing: 12
-                TodayCard { Layout.fillWidth: true }
-                MailCard { Layout.fillWidth: true }
-                SystemCard { Layout.fillWidth: true }
-                ConnectionsCard { Layout.fillWidth: true; onManageRequested: page.manageConnections() }
-                ActivityCard { Layout.fillWidth: true }
+                GlassPanel {
+                    visible: statusModel.needsSetup
+                    Layout.fillWidth: true
+                    implicitHeight: setupContents.implicitHeight + 24
+                    tint: Theme.gold
+                    RowLayout {
+                        id: setupContents
+                        anchors.fill: parent
+                        anchors.margins: 12
+                        spacing: 10
+                        Icon { name: "key"; color: Theme.gold; implicitWidth: 20; implicitHeight: 20; visible: page.width >= 900 }
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 4
+                            Text { text: "Give your assistant a voice"; color: Theme.text; font.pixelSize: Theme.fontBody; font.weight: Font.DemiBold; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+                            Text { visible: !page.shortView; text: "Connect Gemini. Quick actions already work."; color: Theme.textMuted; font.pixelSize: Theme.fontSmall; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+                        }
+                        AppButton { text: "Connect"; kind: "primary"; onClicked: page.setupRequested() }
+                    }
+                }
+                ScrollView {
+                    visible: tasksModel.hasCurrent
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: Math.min(taskTimeline.implicitHeight, page.height * 0.38)
+                    contentWidth: availableWidth
+                    contentHeight: taskTimeline.implicitHeight
+                    clip: true
+                    TaskTimeline { id: taskTimeline; width: parent.width }
+                }
+                TranscriptView { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 80 }
+            }
+            ScrollView {
+                visible: page.wide || page.showOverview
+                Layout.preferredWidth: page.wide ? 258 : 320
+                Layout.fillWidth: !page.wide
+                Layout.fillHeight: true
+                contentWidth: availableWidth
+                clip: true
+                ColumnLayout {
+                    width: parent.width
+                    spacing: 12
+                    SystemCard { Layout.fillWidth: true }
+                    TodayCard { Layout.fillWidth: true }
+                    MailCard { Layout.fillWidth: true }
+                    ConnectionsCard { Layout.fillWidth: true; onManageRequested: page.manageConnections() }
+                    ActivityCard { Layout.fillWidth: true }
+                }
             }
         }
     }

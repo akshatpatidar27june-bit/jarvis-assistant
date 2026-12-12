@@ -13,6 +13,7 @@ build/
 client_secret*.json
 *.credentials.json
 ui-shots/
+ui-previews/
 # Publisher's Google OAuth client, bundled into release builds only
 src/shilex/resources/google_client.json
 # QML packed into a Python resource module by the release build
