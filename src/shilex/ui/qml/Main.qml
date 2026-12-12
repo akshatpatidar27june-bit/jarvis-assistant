@@ -104,6 +104,7 @@ ApplicationWindow {
                 MissionControl {
                     onManageConnections: root.currentPage = 3
                     onSetupRequested: apiKeyDialog.open()
+                    onRehearsalRequested: rehearsal.open()
                 }
                 MemoryPage {}
                 ContactsPage {}
@@ -167,6 +168,7 @@ ApplicationWindow {
     }
 
     ApiKeyDialog { id: apiKeyDialog }
+    RehearsalDialog { id: rehearsal }
     ApiKeyDialog {
         id: braveDialog
         connectorId: "brave_search"

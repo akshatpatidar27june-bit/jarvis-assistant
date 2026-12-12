@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 
 import pytest
-from PySide6.QtCore import QEvent, QMetaObject, QPointF, QSize, Qt, Slot
+from PySide6.QtCore import QEvent, QMetaObject, QObject, QPointF, QSize, Qt, Slot
 from PySide6.QtQuick import QQuickItem
 from PySide6.QtTest import QTest
 
@@ -31,6 +31,10 @@ class RecordingBridge(CoreBridge):
     @Slot(str)
     def sendText(self, text):
         self.actions.append(("send", text))
+
+    @Slot(str, "QVariantList")
+    def runRehearsal(self, routine_id, steps):
+        self.actions.append(("rehearse", routine_id, steps))
 
     @Slot()
     def toggleListening(self):
@@ -113,6 +117,16 @@ def _item(window, name):
     return item
 
 
+def _visual_item(parent, name):
+    items = [parent]
+    while items:
+        item = items.pop()
+        if item.objectName() == name:
+            return item
+        items.extend(item.childItems())
+    pytest.fail(f"Missing visual control: {name}")
+
+
 def _click(item):
     assert item.isVisible() and item.property("enabled")
     assert QMetaObject.invokeMethod(item, "clicked", Qt.ConnectionType.DirectConnection)
@@ -127,6 +141,46 @@ def _qml_messages(qtlog):
         or "QML" in r.message
         or (r.context is not None and ".qml" in (r.context.file or ""))
     ]
+
+
+def test_rehearsal_submits_only_reviewed_steps_and_keeps_saved_routine(desktop, qtbot, qtlog):
+    window, bridge = desktop
+    window.resize(760, 540)
+    _click(_item(window, "rehearsalButton"))
+    picker = _item(window, "rehearsalRoutinePicker")
+    qtbot.waitUntil(lambda: picker.property("currentText") == "End of day")
+    popup = window.findChild(QObject, "rehearsalDialog")
+    content = popup.property("contentItem")
+    original = bridge.routines.items[0]
+    assert original["name"] == "End of day"
+    assert bridge.actions == []
+
+    qtbot.waitUntil(lambda: popup.property("opened"))
+    _click(_visual_item(content, "rehearsalUp1"))
+    checkbox = _visual_item(content, "rehearsalInclude1")
+    checkbox.forceActiveFocus()
+    QTest.keyClick(window, Qt.Key.Key_Space)
+    assert checkbox.property("checked") is False
+    field = _visual_item(content, "rehearsalStep0")
+    field.forceActiveFocus()
+    QTest.keyClick(window, Qt.Key.Key_A, Qt.KeyboardModifier.ControlModifier)
+    QTest.keyClick(window, Qt.Key.Key_X)
+    assert bridge.actions == []
+    _click(_item(window, "rehearsalRun"))
+    assert bridge.actions == [("rehearse", original["id"], ["x", *original["steps"][2:]])]
+    assert not _item(window, "rehearsalRun").property("enabled")
+    bridge.rehearsalFinished.emit("Connect Gemini to run this plan.")
+    assert popup.property("opened")
+    assert popup.property("message") == "Connect Gemini to run this plan."
+    _click(_item(window, "rehearsalRun"))
+    bridge.rehearsalFinished.emit("")
+    qtbot.waitUntil(lambda: not popup.property("opened"))
+
+    _click(_item(window, "rehearsalButton"))
+    qtbot.waitUntil(lambda: popup.property("opened"))
+    assert _visual_item(content, "rehearsalStep0").property("text") == original["steps"][0]
+    assert _visual_item(content, "rehearsalInclude1").property("checked") is True
+    assert _qml_messages(qtlog) == []
 
 
 def test_all_pages_and_settings_keep_command_bar_reachable(desktop, qtbot, qtlog):

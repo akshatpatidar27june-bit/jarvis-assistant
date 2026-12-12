@@ -23,6 +23,7 @@ from shilex.credentials.store import CredentialKey
 from shilex.diagnostics.report import DiagnosticReport
 from shilex.integrations.base import TestOutcome
 from shilex.local.runner import LOCAL_ONLY_HELP
+from shilex.personal.routines import MAX_STEPS
 from shilex.tools.executor import CallOrigin, Completed, ToolCall
 from shilex.version import APP_VERSION
 
@@ -57,6 +58,33 @@ class CommandGateway(PageCommands):
             self._notice("error", "The AI isn't connected. Check Connections → Gemini.", "offline")
             return False
         return await core.session.send_text(text)
+
+    async def run_rehearsal(self, routine_id: str, steps: list[str]) -> str:
+        """Send the reviewed steps through the usual assistant session for this run."""
+        if not 1 <= len(steps) <= MAX_STEPS or any(
+            not isinstance(step, str) or not step.strip() for step in steps
+        ):
+            return f"Choose between 1 and {MAX_STEPS} non-empty steps."
+        core = self._core
+        routine = next((item for item in await core.routines.all() if item.id == routine_id), None)
+        if routine is None:
+            return "This routine is no longer saved. Close rehearsal and choose another routine."
+        if core.options.provider == "scripted":
+            return "Demo mode lets you edit the plan. Connect Gemini in the regular app to run it."
+        if core.settings.current.ai.command_mode == "local":
+            return "Running a routine needs Gemini. Change Simple commands to Hybrid or Cloud."
+        if not await self._ensure_connected():
+            return "Connect Gemini in Connections to run this plan."
+        plan = "\n".join(f"{index}. {step.strip()}" for index, step in enumerate(steps, 1))
+        prompt = (
+            f"Run my reviewed “{routine.name}” plan once. Carry out only the steps below, "
+            "in this order, using your usual tools and approval prompts. Use this plan as written "
+            "without loading the saved routine. Report what actually happened.\n\n"
+            f"{plan}"
+        )
+        if not await core.session.send_text(prompt):
+            return "The connection dropped. Reconnect Gemini and try again."
+        return ""
 
     async def toggle_listening(self) -> bool:
         core = self._core

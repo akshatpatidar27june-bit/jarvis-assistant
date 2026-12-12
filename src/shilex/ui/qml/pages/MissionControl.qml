@@ -8,6 +8,7 @@ Item {
     id: page
     signal manageConnections()
     signal setupRequested()
+    signal rehearsalRequested()
     readonly property string st: statusModel.assistantState
     readonly property bool wide: width >= 1120
     readonly property bool shortView: height < 560
@@ -26,6 +27,12 @@ Item {
                 Text { visible: !page.shortView; text: "A familiar voice. A new presence."; color: Theme.textMuted; font.pixelSize: Theme.fontBody }
             }
             Item { Layout.fillWidth: true }
+            AppButton {
+                objectName: "rehearsalButton"
+                text: "Rehearse"
+                iconName: "activity"
+                onClicked: page.rehearsalRequested()
+            }
             AppButton {
                 visible: !page.wide
                 text: page.showOverview ? "Conversation" : "Overview"

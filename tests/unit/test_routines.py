@@ -1,9 +1,12 @@
 from datetime import datetime
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
 from zoneinfo import ZoneInfo
 
 import httpx
 import pytest
 
+from shilex.app.gateway import CommandGateway
 from shilex.core.clock import FakeClock
 from shilex.core.events import EventBus
 from shilex.personal.routine_tools import routine_tools
@@ -50,6 +53,35 @@ async def test_run_by_phrase_returns_the_steps(store):
     assert any("daily briefing" in step.lower() for step in result.data["steps"])
     missing = await run(h, "routine_run", {"name": "party mode"})
     assert not missing.ok and "Focus mode" in missing.message
+
+
+async def test_reviewed_plan_is_sent_once_without_changing_the_saved_routine(store):
+    routines, _ = store
+    saved = await routines.save("Focus", ["First", "Skip me", "Last"])
+    send = AsyncMock(return_value=True)
+    core = SimpleNamespace(
+        routines=routines,
+        options=SimpleNamespace(provider="gemini"),
+        settings=SimpleNamespace(
+            current=SimpleNamespace(ai=SimpleNamespace(command_mode="hybrid"))
+        ),
+        session=SimpleNamespace(connected=True, send_text=send),
+    )
+    gateway = CommandGateway(core)
+    assert await gateway.run_rehearsal(saved.id, [])
+    assert await gateway.run_rehearsal("missing", ["First"])
+    core.options.provider = "scripted"
+    assert "Demo mode" in await gateway.run_rehearsal(saved.id, ["First"])
+    send.assert_not_called()
+
+    core.options.provider = "gemini"
+    assert await gateway.run_rehearsal(saved.id, ["  Last ", "Revised first step"]) == ""
+    send.assert_called_once()
+    (prompt,) = send.call_args.args
+    assert prompt.endswith("\n\n1. Last\n2. Revised first step")
+    assert "approval prompts" in prompt
+    assert "Skip me" not in prompt
+    assert await routines.all() == [saved]
 
 
 async def test_create_and_change_a_routine_by_voice(store):

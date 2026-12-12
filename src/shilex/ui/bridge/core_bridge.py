@@ -49,6 +49,7 @@ _SNAPSHOT_TRIGGERS = {"settings.changed", "connector.changed", "update.status"}
 
 class CoreBridge(QObject, PageSlots):
     navigate = Signal(int, str)  # page index, settings section ("" = none)
+    rehearsalFinished = Signal(str)
     _event = Signal(str, dict)
     _run_on_ui = Signal(object)
 
@@ -137,11 +138,14 @@ class CoreBridge(QObject, PageSlots):
         self,
         command: Callable[[CommandGateway], Coroutine[Any, Any, T]],
         on_done: Callable[[T], None] | None = None,
+        on_error: Callable[[str], None] | None = None,
     ) -> None:
         try:
             future = self._runtime.submit(command)
         except RuntimeStoppedError:
             log.debug("ignoring UI command during shutdown")
+            if on_error is not None:
+                on_error("The assistant has stopped.")
             return
 
         def done(f: concurrent.futures.Future[T]) -> None:  # core thread
@@ -150,7 +154,10 @@ class CoreBridge(QObject, PageSlots):
             except Exception as exc:
                 log.exception("command failed")
                 message = f"Something went wrong ({type(exc).__name__})."
-                self._run_on_ui.emit(lambda: self.notices.post("error", message))
+                if on_error is None:
+                    self._run_on_ui.emit(lambda: self.notices.post("error", message))
+                else:
+                    self._run_on_ui.emit(lambda: on_error(message))
                 return
             if on_done is not None:
                 self._run_on_ui.emit(lambda: on_done(result))
@@ -188,6 +195,14 @@ class CoreBridge(QObject, PageSlots):
     @Slot(str)
     def sendText(self, text: str) -> None:
         self._call(lambda g: g.send_text(text))
+
+    @Slot(str, "QVariantList")
+    def runRehearsal(self, routine_id: str, steps: list[str]) -> None:
+        self._call(
+            lambda g: g.run_rehearsal(routine_id, steps),
+            self.rehearsalFinished.emit,
+            on_error=self.rehearsalFinished.emit,
+        )
 
     @Slot()
     def toggleListening(self) -> None:
