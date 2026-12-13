@@ -74,6 +74,7 @@ class AISettings(_Section):
 
 
 class PrivacySettings(_Section):
+    clipboard_history: bool = False
     transcript_retention_days: Literal[0, 7, 30] = 7
     # New sessions get a short summary of conversations from before this app start.
     remember_conversations: bool = True

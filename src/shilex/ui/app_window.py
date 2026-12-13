@@ -55,12 +55,16 @@ def _ui_font() -> QFont:
 
 
 def build_engine(
-    bridge: CoreBridge, tray: QObject | None = None, global_hotkey: bool = False
+    bridge: CoreBridge,
+    tray: QObject | None = None,
+    global_hotkey: bool = False,
+    highlight_hotkey: bool = False,
 ) -> QQmlApplicationEngine:
     engine = QQmlApplicationEngine()
     engine.rootContext().setContextProperty("menuBar", tray)
     # True when the mic shortcut works system-wide (then the window shortcut is off).
     engine.rootContext().setContextProperty("globalHotkey", global_hotkey)
+    engine.rootContext().setContextProperty("highlightHotkey", highlight_hotkey)
     import_path, main_qml = qml_location()
     engine.addImportPath(import_path)
     for name in (
@@ -80,6 +84,7 @@ def build_engine(
         "googleAccounts",
         "openMail",
         "routines",
+        "utilities",
     ):
         engine.rootContext().setContextProperty(f"{name}Model", getattr(bridge, name))
     engine.rootContext().setContextProperty("core", bridge)
@@ -125,11 +130,22 @@ def run_desktop(runtime: CoreRuntime) -> int:
             _bring_to_front(main_window[0])
 
     tray = menu_bar.MenuBar(app, bridge, show_window) if menu_bar.available() else None
+    if tray is not None:
+        bridge.utilities.reminderDue.connect(tray.remind)
     hotkey = GlobalHotkey(app)
     hotkey.pressed.connect(bridge.toggleListening)
-    engine = build_engine(bridge, tray, global_hotkey=hotkey.start())
+    highlight = GlobalHotkey(app, windows_key=0x77, label="Ctrl+Shift+F8")
+    highlight.pressed.connect(bridge.utilities.captureHighlight)
+    engine = build_engine(
+        bridge,
+        tray,
+        global_hotkey=hotkey.start(),
+        highlight_hotkey=sys.platform == "win32" and highlight.start(),
+    )
     if not engine.rootObjects():
         log.error("QML failed to load")
+        highlight.stop()
+        hotkey.stop()
         runtime.stop()
         return 1
     root = engine.rootObjects()[0]
@@ -158,6 +174,7 @@ def run_desktop(runtime: CoreRuntime) -> int:
     tick.start(250)
     tick.timeout.connect(lambda: None)
     code = app.exec()
+    highlight.stop()
     hotkey.stop()
     # Tear down QML before the view models it binds to, then the core.
     del engine

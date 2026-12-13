@@ -30,8 +30,12 @@ LABEL = "⌘⇧Space" if sys.platform == "darwin" else "Ctrl+Shift+Space"
 class GlobalHotkey(QObject):
     pressed = Signal()  # emitted on the GUI thread (queued from the Windows thread)
 
-    def __init__(self, parent: QObject | None = None) -> None:
+    def __init__(
+        self, parent: QObject | None = None, *, windows_key: int = 0x20, label: str = LABEL
+    ) -> None:
         super().__init__(parent)
+        self._windows_key = windows_key
+        self._label = label
         self._mac: dict[str, Any] = {}
         self._win_thread: threading.Thread | None = None
         self._win_thread_id = 0
@@ -129,7 +133,7 @@ class GlobalHotkey(QObject):
 
         def loop() -> None:
             mods = 0x0002 | 0x0004 | 0x4000  # MOD_CONTROL | MOD_SHIFT | MOD_NOREPEAT
-            result["ok"] = bool(user32.RegisterHotKey(None, 1, mods, 0x20))  # VK_SPACE
+            result["ok"] = bool(user32.RegisterHotKey(None, 1, mods, self._windows_key))
             self._win_thread_id = threading.get_native_id()
             ready.set()
             if not result["ok"]:
@@ -144,8 +148,8 @@ class GlobalHotkey(QObject):
         self._win_thread.start()
         ready.wait(2)
         if result["ok"]:
-            log.info("global shortcut %s registered", LABEL)
+            log.info("global shortcut %s registered", self._label)
         else:
-            log.info("global shortcut %s is taken by another app", LABEL)
+            log.info("global shortcut %s is taken by another app", self._label)
             self._win_thread_id = 0
         return result["ok"]

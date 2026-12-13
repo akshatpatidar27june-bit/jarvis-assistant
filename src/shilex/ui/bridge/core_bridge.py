@@ -22,6 +22,7 @@ from shilex.app.runtime import CoreRuntime, RuntimeStoppedError
 from shilex.core.errors import ShilexError
 from shilex.core.events import Event
 from shilex.integrations.google.auth import OAuthClient
+from shilex.ui.bridge.desktop_utilities import DesktopUtilitiesBridge
 from shilex.ui.bridge.page_slots import PageSlots
 from shilex.ui.viewmodels.base import EventHandler
 from shilex.ui.viewmodels.conversation import NoticeViewModel, TranscriptModel
@@ -92,6 +93,7 @@ class CoreBridge(QObject, PageSlots):
         ]
         self._event.connect(self._dispatch, Qt.ConnectionType.QueuedConnection)
         self._run_on_ui.connect(lambda fn: fn(), Qt.ConnectionType.QueuedConnection)
+        self.utilities = DesktopUtilitiesBridge(self)
         runtime.subscribe(self._from_core)
         self.refreshSnapshot()
         self.refreshDevices()
@@ -104,6 +106,7 @@ class CoreBridge(QObject, PageSlots):
         self._event.emit(event.type, event.to_json_dict()["payload"])
 
     def _dispatch(self, event_type: str, payload: dict[str, Any]) -> None:  # UI thread
+        self.utilities.handle(event_type, payload)
         for handler in self._handlers:
             try:
                 handler.handle(event_type, payload)

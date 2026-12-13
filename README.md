@@ -33,6 +33,14 @@ handles simple commands right on your computer — "open Notes", "Chrome kholo",
 
 ## What it can do
 
+**Mission Control → Tools** opens Highlight, Clipboard, and Timers. On Windows,
+select text in a supported app and press **Ctrl+Shift+F8** to preview it before
+asking Gemini to explain it or fix its grammar. Turn on Clipboard History to
+keep up to 20 recent text copies in memory for this session. Use Timers to set
+and cancel reminders, or type “Remind me in 25 minutes to take a break.” Keep
+JARVIS running for on-time reminders. A pending timer that expires while the app
+is closed appears in Timers when you relaunch.
+
 Use **Companion** in the top bar to keep a floating JARVIS window on your desktop.
 Its Talk, mic-off, and Stop controls use the same voice session as Mission Control.
 

@@ -107,6 +107,7 @@ class CoreRuntime:
             self._ready.set()
             raise
         self.core = core
+        core.utilities.start()
         self.gateway = CommandGateway(core)
         background = BackgroundServices(core)
         background.start()
@@ -129,6 +130,7 @@ class CoreRuntime:
         await self._teardown(core, background)
 
     async def _teardown(self, core: Core, background: BackgroundServices) -> None:
+        core.utilities.stop()
         core.confirmations.cancel_all("app closing")
         await core.live_screen.stop()
         core.executor.cancel_background()

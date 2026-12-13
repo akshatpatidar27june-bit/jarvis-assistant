@@ -31,6 +31,7 @@ from shilex.integrations.mail.accounts import MailAccounts
 from shilex.integrations.whatsapp.router import WhatsAppRouter
 from shilex.personal.contact_usage import ContactUsage
 from shilex.personal.contacts import ContactBook
+from shilex.personal.desktop_utilities import DesktopUtilities
 from shilex.personal.memory import MemoryStore
 from shilex.personal.routines import RoutineStore
 from shilex.personal.todos import TodoList
@@ -96,4 +97,5 @@ class Core:
     contacts_sync: GoogleContactsMirror
     mail_accounts: MailAccounts
     routines: RoutineStore
+    utilities: DesktopUtilities
     contact_usage: ContactUsage

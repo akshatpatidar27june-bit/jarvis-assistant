@@ -63,6 +63,7 @@ from shilex.personal.contact_sources import SwitchableSource, address_books
 from shilex.personal.contact_tools import contact_tools
 from shilex.personal.contact_usage import ContactUsage
 from shilex.personal.contacts import ContactBook
+from shilex.personal.desktop_utilities import DesktopUtilities
 from shilex.personal.history_tools import history_tools
 from shilex.personal.memory import MemoryStore
 from shilex.personal.memory_tools import memory_tools
@@ -70,6 +71,7 @@ from shilex.personal.routine_tools import routine_tools
 from shilex.personal.routines import RoutineStore
 from shilex.personal.todo_tools import todo_tools
 from shilex.personal.todos import TodoList
+from shilex.personal.utility_tools import desktop_utility_tools
 from shilex.platform.factory import create_platform_services
 from shilex.safety.confirmation import ConfirmationService
 from shilex.safety.policy import PolicyEngine
@@ -113,12 +115,14 @@ async def build_core(options: CoreOptions) -> Core:
     db = Database(options.paths.database_file)
     await asyncio.to_thread(db.open)
     meta = MetaStore(db)
+    utilities = DesktopUtilities(
+        clock, bus, meta, lambda: settings.current.privacy.clipboard_history
+    )
     auth = LocalOnlyAuthService(meta, lambda: settings.current.general.user_display_name)
     device = load_device_identity(meta)
     log.info("device %s", device.device_id)
     platform = create_platform_services()
     platform = dataclasses.replace(platform, volume=AnnouncingVolume(platform.volume, bus))
-
     choice = lambda svc: str(getattr(settings.current.google, svc))  # noqa: E731
     google = GoogleAccounts(credentials, choice, enabled=GOOGLE_SIGN_IN)
     gmail = GmailClient(ServiceAuth(google, "gmail"))
@@ -154,16 +158,13 @@ async def build_core(options: CoreOptions) -> Core:
     memory = MemoryStore(db, owner_id, clock, bus)
     routines = RoutineStore(db, owner_id, clock, bus)
     await routines.seed_defaults(meta)
-    whatsapp_web = WhatsAppWeb(options.paths.data_dir / "whatsapp-profile")
     whatsapp = WhatsAppRouter(
-        whatsapp_web,
+        WhatsAppWeb(options.paths.data_dir / "whatsapp-profile"),
         desktop_driver(),
         web_linked=lambda: meta.get_sync(LINKED_KEY) == "1",
     )
-
-    transcripts = TranscriptStore(db, auth.current_session().profile.local_id)
+    transcripts = TranscriptStore(db, owner_id)
     started = clock.now()
-
     ai_tools, ai_cards, ai_router = other_ai_setup(
         credentials, settings, bus, options.paths.data_dir / "model_guide.json"
     )
@@ -173,6 +174,7 @@ async def build_core(options: CoreOptions) -> Core:
 
     for spec in [
         *builtin_tools(recordings_folder=lambda: settings.current.recordings.folder),
+        *desktop_utility_tools(utilities, settings),
         *gmail_tools(gmail, contacts),
         *compose_tools(platform.urls.open, contacts),
         *calendar_tools(calendar, contacts),
@@ -235,7 +237,6 @@ async def build_core(options: CoreOptions) -> Core:
         ),
         confirmation_timeout_s=lambda: float(settings.current.permissions.confirmation_timeout_s),
     )  # fmt: skip
-
     speaker = SoundDeviceSpeaker() if options.audio else None
     audio_route = AudioRoute(settings)
     provider = _make_provider(options, credentials)
@@ -266,7 +267,6 @@ async def build_core(options: CoreOptions) -> Core:
         )
 
     media_watch = MediaWatch(bus, platform.media)
-
     wake_gate = WakeGate(lambda: (  # only matters when the mic can pick up the music
         options.audio and settings.current.voice.wake_word_during_media and media_watch.playing
     ), loop.time)  # fmt: skip
@@ -350,7 +350,6 @@ async def build_core(options: CoreOptions) -> Core:
         checks.credential_store_check(credentials),
     ):
         diagnostics.add(check)
-
     return Core(
         options=options,
         bus=bus,
@@ -396,5 +395,6 @@ async def build_core(options: CoreOptions) -> Core:
         contacts_sync=contacts_sync,
         mail_accounts=mail,
         routines=routines,
+        utilities=utilities,
         contact_usage=contact_usage,
     )

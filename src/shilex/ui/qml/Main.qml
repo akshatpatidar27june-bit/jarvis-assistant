@@ -105,6 +105,7 @@ ApplicationWindow {
                     onManageConnections: root.currentPage = 3
                     onSetupRequested: apiKeyDialog.open()
                     onRehearsalRequested: rehearsal.open()
+                    onToolsRequested: dailyTools.open()
                 }
                 MemoryPage {}
                 ContactsPage {}
@@ -169,6 +170,18 @@ ApplicationWindow {
 
     ApiKeyDialog { id: apiKeyDialog }
     RehearsalDialog { id: rehearsal }
+    DailyToolsDialog { id: dailyTools }
+    Connections {
+        target: utilitiesModel
+        function onOpenHighlight() {
+            root.currentPage = 0
+            root.showNormal()
+            root.raise()
+            root.requestActivate()
+            dailyTools.tab = 0
+            dailyTools.open()
+        }
+    }
     ApiKeyDialog {
         id: braveDialog
         connectorId: "brave_search"

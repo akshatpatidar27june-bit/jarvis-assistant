@@ -101,6 +101,10 @@ class MenuBar(QObject):
             )
             self._tray.showMessage(f"{ASSISTANT_NAME} is still running", f"Find it {where}")
 
+    @Slot(str)
+    def remind(self, label: str) -> None:
+        self._tray.showMessage(f"{ASSISTANT_NAME} reminder", label)
+
     def _refresh(self) -> None:
         status = self._bridge.status
         listening = bool(status.property("listening"))
