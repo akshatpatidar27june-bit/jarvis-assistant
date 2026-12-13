@@ -140,6 +140,10 @@ def test_floating_approval_popup_shows_when_minimized(qtbot, runtime):
     engine = build_engine(bridge)
     main = engine.rootObjects()[0]
     core = runtime.core
+    # This checks the popup, so resolve the sample number without querying the OS address book.
+    runtime.submit(
+        lambda _g: core.contacts.save("Sample contact", phones=["+919876543210"])
+    ).result(5)
     assert (
         runtime.submit(lambda g: g.connector_connect("gemini", "AIza-ui-test-key-0123456789abcdef"))
         .result(5)
