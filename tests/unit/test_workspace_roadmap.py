@@ -15,7 +15,7 @@ from shilex.core.events import EventBus
 from shilex.integrations.google.auth import built_in_client
 from shilex.personal.app_limits import AppLimits
 from shilex.personal.files import FileProblem
-from shilex.personal.workspace_actions import SaveArgs, _load, _save, takeaways
+from shilex.personal.workspace_actions import SaveArgs, _load, _save, _transcript, takeaways
 from shilex.personal.workspace_files import MoveArgs, _move, _prepare
 from shilex.platform.macos import selection
 from shilex.storage.database import Database
@@ -66,6 +66,13 @@ def test_tab_sessions_reopen_only_valid_distinct_links(tmp_path):
 def test_takeaways_are_bounded_and_deduplicated():
     sentence = "This is a detailed example from the article about local accessibility support."
     assert takeaways(f"{sentence}\n{sentence}\nSkip\n4:23") == [sentence]
+
+
+def test_video_transcript_does_not_infer_transcript_from_video_durations():
+    assert _transcript("Related videos\n1:20\nAnother video\n5:24\nThird video") == ""
+    assert _transcript("Transcript\n0:05 First example.\n0:10 Second example.") == (
+        "First example.\n Second example."
+    )
 
 
 def test_app_limit_warns_once_and_resets_at_midnight(tmp_path):
