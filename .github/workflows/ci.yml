@@ -1,16 +1,17 @@
 name: ci
-# Manual only (2026-10-25): Windows is tested on the real Windows PC with "JARVIS Test";
-# the GitHub Windows runner kept failing. Run it from the Actions tab if ever needed.
-on: [workflow_dispatch]
+# Run native checks on demand. Physical devices and live account checks remain manual.
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Native runner for this verification
+        type: choice
+        options: [windows-latest, macos-latest]
+        default: windows-latest
 jobs:
   test:
-    strategy:
-      fail-fast: false
-      matrix:
-        # macOS is tested on the developer's Mac (macOS runners cost 10x minutes).
-        # Linux paused for now (2026-10-14); add ubuntu-latest back when it resumes.
-        os: [windows-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ inputs.platform }}
+    timeout-minutes: 20
     env:
       QT_QPA_PLATFORM: offscreen
     steps:
@@ -24,6 +25,7 @@ jobs:
       - run: uv run python scripts/check_module_size.py
       - run: uv run pytest -q
       - name: Windows test launcher parses
+        if: runner.os == 'Windows'
         shell: pwsh
         run: |
           $errors = $null
