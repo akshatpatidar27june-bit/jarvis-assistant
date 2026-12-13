@@ -26,6 +26,7 @@ from shilex.ui.bridge.desktop_utilities import DesktopUtilitiesBridge
 from shilex.ui.bridge.page_slots import PageSlots
 from shilex.ui.viewmodels.base import EventHandler
 from shilex.ui.viewmodels.conversation import NoticeViewModel, TranscriptModel
+from shilex.ui.viewmodels.mail import OpenMailViewModel
 from shilex.ui.viewmodels.pages import (
     ConnectionsViewModel,
     ContactsViewModel,
@@ -33,7 +34,6 @@ from shilex.ui.viewmodels.pages import (
     DiagnosticsViewModel,
     GoogleAccountsViewModel,
     MemoryViewModel,
-    OpenMailViewModel,
     RemoteViewModel,
     RoutinesViewModel,
     SettingsViewModel,

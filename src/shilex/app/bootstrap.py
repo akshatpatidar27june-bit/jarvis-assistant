@@ -48,7 +48,6 @@ from shilex.integrations.google.connectors import google_connectors
 from shilex.integrations.google.contacts import GoogleContactsSource
 from shilex.integrations.google.contacts_sync import GoogleContactsMirror
 from shilex.integrations.google.gmail import GmailClient
-from shilex.integrations.google.gmail_tools import gmail_tools
 from shilex.integrations.google.youtube import YouTubeSearch
 from shilex.integrations.google.youtube_tools import youtube_tools
 from shilex.integrations.mail.accounts import MailAccounts
@@ -175,7 +174,6 @@ async def build_core(options: CoreOptions) -> Core:
     for spec in [
         *builtin_tools(recordings_folder=lambda: settings.current.recordings.folder),
         *desktop_utility_tools(utilities, settings),
-        *gmail_tools(gmail, contacts),
         *compose_tools(platform.urls.open, contacts),
         *calendar_tools(calendar, contacts),
         *calendar_link_tools(platform.urls.open),
@@ -201,12 +199,12 @@ async def build_core(options: CoreOptions) -> Core:
         *feedback_tools(
             gmail,
             lambda: mail.first,
-            use_gmail=lambda: settings.current.features.gmail,
+            use_gmail=lambda: False,
             use_mail=lambda: settings.current.features.mail,
             report=diagnostics_text,
             open_url=platform.urls.open,
         ),
-        *daily_tools_from(settings, clock.now, calendar, gmail, mail, todos),
+        *daily_tools_from(settings, clock.now, calendar, None, mail, todos),
     ]:
         registry.register(spec)
     s = settings.current  # tool groups; background re-applies them on changes

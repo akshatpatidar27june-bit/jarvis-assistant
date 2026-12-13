@@ -7,6 +7,7 @@ from the app: the server polls every POLL_S and gives up when ``cancel`` is set.
 
 from __future__ import annotations
 
+import secrets
 import socket
 import threading
 import time
@@ -57,11 +58,22 @@ def wait_for_redirect(
     """Open Google's page and return the URL it redirected back to.
     Raises SignInCancelled or SignInTimedOut."""
     got: list[str] = []
+    expected_state = ""
 
     def app(environ: dict[str, Any], start_response: Callable[..., Any]) -> Iterable[bytes]:
         uri = wsgiref.util.request_uri(environ)
         query = redirect_query(uri)
-        if "code" not in query and "error" not in query:  # e.g. the browser's favicon request
+        states = query.get("state", [])
+        parsed = urlsplit(uri)
+        expected = urlsplit(flow.redirect_uri)
+        if (
+            environ["REQUEST_METHOD"] != "GET"
+            or (parsed.scheme, parsed.netloc, parsed.path)
+            != (expected.scheme, expected.netloc, expected.path)
+            or len(states) != 1
+            or not secrets.compare_digest(states[0].encode(), expected_state.encode())
+            or ("code" in query) == ("error" in query)
+        ):
             start_response("404 Not Found", [("Content-type", "text/plain")])
             return [b""]
         got.append(uri)
@@ -75,7 +87,7 @@ def wait_for_redirect(
     )
     try:
         flow.redirect_uri = f"http://127.0.0.1:{server.server_port}/"
-        url, _state = flow.authorization_url(**auth_kwargs)
+        url, expected_state = flow.authorization_url(**auth_kwargs)
         open_url(url)
         server.timeout = POLL_S
         deadline = time.monotonic() + timeout_s

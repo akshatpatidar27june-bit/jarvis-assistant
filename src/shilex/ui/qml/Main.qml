@@ -110,6 +110,7 @@ ApplicationWindow {
                 MemoryPage {}
                 ContactsPage {}
                 ConnectionsPage {
+                    onGmailInboxRequested: gmailInbox.open()
                     onConnectRequested: (id) => {
                         if (id === "gemini") apiKeyDialog.open()
                         else if (id === "brave_search") braveDialog.open()
@@ -221,6 +222,7 @@ ApplicationWindow {
     }
     GoogleConnectDialog { id: googleDialog }
     MailConnectDialog { id: mailDialog }
+    GmailInboxDialog { id: gmailInbox }
     MailDialog {}
     LicenseDialog { id: licenseDialog }
     DesktopCompanion {

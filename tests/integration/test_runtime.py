@@ -50,6 +50,9 @@ def test_boot_snapshot_and_files(runtime, tmp_path):
     }
     # Lists reach QML; tuples are silently dropped (the Add account button vanished).
     assert all(isinstance(c["accounts"], list) for c in snap["connectors"])
+    assert not any(
+        spec.name.startswith("gmail_") for spec in runtime.core.registry.model_declarations()
+    )
     assert snap["profile"]["local_id"].startswith("usr_")
     assert (tmp_path / "config" / "settings.json").exists()
     assert (tmp_path / "data" / "shilex.db").exists()

@@ -12,7 +12,9 @@ from shilex.branding import APP_DISPLAY_NAME, FEEDBACK_EMAIL
 from shilex.core.errors import ShilexError
 from shilex.credentials.store import CredentialKey
 from shilex.integrations.feedback import mailto
+from shilex.integrations.google.gmail import GmailClient, build_raw
 from shilex.integrations.mail.client import webmail_link
+from shilex.local.mail_summary import key_lines, reply_recipient, reply_subject, starter_reply
 from shilex.local.runner import LocalCommands
 from shilex.personal.contact_directory import ContactsChanged, add_nickname, directory
 from shilex.personal.memory import Category, looks_secret
@@ -102,37 +104,110 @@ class PageCommands:
 
     # -- dashboard mail ----------------------------------------------------------------
 
-    async def mail_open(self, account: str, item_id: str) -> dict[str, Any]:
+    def _gmail_workspace(self, expected: str = "") -> GmailClient:
+        core = self._core
+        account = core.google.for_service("gmail")
+        if not core.settings.current.features.gmail or account is None:
+            raise ShilexError("gmail unavailable", user_message="Connect and enable Gmail first.")
+        client = core.gmail.with_account(account)
+        if expected and client.account.casefold() != expected.casefold():
+            raise ShilexError(
+                "account changed", user_message="The Gmail account changed. Reopen the message."
+            )
+        if not client.can_read:
+            raise ShilexError(
+                "gmail read missing", user_message="Reconnect Google to grant Gmail read access."
+            )
+        return client
+
+    async def gmail_inbox(self, query: str) -> dict[str, Any]:
+        try:
+            client = self._gmail_workspace()
+            messages = await client.search(query.strip()[:256] or "in:inbox", 12)
+            return {
+                "address": client.account,
+                "items": [
+                    {
+                        "id": item.id,
+                        "sender": item.sender,
+                        "subject": item.subject,
+                        "date": item.date,
+                    }
+                    for item in messages
+                ],
+            }
+        except ShilexError as exc:
+            return {"error": exc.user_message}
+
+    async def gmail_save_reply(self, item_id: str, address: str, body: str) -> str:
+        body = body.strip()
+        if not body or len(body) > 12_000:
+            return "Enter a reply of up to 12,000 characters."
+        try:
+            client = self._gmail_workspace(address)
+            if not client.can_draft:
+                return "Reconnect Google to grant Gmail draft access."
+            message = await client.get_message(item_id)
+            _, recipient = reply_recipient(message)
+            if not recipient:
+                return "This message doesn't have one clear reply address. Open it in Gmail."
+            subject = reply_subject(message)
+            raw = build_raw(
+                to=recipient,
+                subject=subject,
+                body=body,
+                in_reply_to=message.message_id_header,
+                references=message.references,
+            )
+            await client.create_draft(raw, message.summary.thread_id)
+        except ShilexError as exc:
+            return exc.user_message
+        except (TypeError, ValueError):
+            return "This message has invalid reply headers. Open it in Gmail."
+        self._core.bus.publish(
+            UserNotice(level="info", code="gmail_draft", message="Reply saved to Gmail Drafts.")
+        )
+        return ""
+
+    async def mail_open(self, account: str, item_id: str, address: str = "") -> dict[str, Any]:
         """One email in full, for the dashboard (reading doesn't mark it as read)."""
         core = self._core
         try:
             if account == "gmail":
-                m = await core.gmail.get_message(item_id)
+                client = self._gmail_workspace(address)
+                m = await client.get_message(item_id)
                 s = m.summary
-                link = (
-                    f"https://mail.google.com/mail/?authuser={core.gmail.account}#all/{s.thread_id}"
-                )
-                return _opened(account, item_id, core.gmail.account, s.sender, m.to, s.date,
-                               s.subject, m.body[:20_000], link)  # fmt: skip
-            client = core.mail_accounts.find(account.removeprefix("mail:"))
-            if client is None:
+                link = f"https://mail.google.com/mail/?authuser={client.account}#all/{s.thread_id}"
+                name, recipient = reply_recipient(m)
+                opened = _opened(account, item_id, client.account, s.sender, m.to, s.date,
+                                 s.subject, m.body, link)  # fmt: skip
+                return opened | {
+                    "key_lines": key_lines(m.body),
+                    "reply_to": recipient,
+                    "reply_subject": reply_subject(m),
+                    "reply_body": starter_reply(
+                        name, core.settings.current.general.user_display_name
+                    ),
+                    "can_draft": client.can_draft and bool(recipient),
+                }
+            mail_client = core.mail_accounts.find(account.removeprefix("mail:"))
+            if mail_client is None:
                 return {"ok": False, "error": "That email account isn't connected any more."}
-            mail = await client.read(item_id)
+            mail = await mail_client.read(item_id)
             s2 = mail.summary
-            return _opened(account, item_id, client.address, s2.sender, mail.to,
-                           s2.date, s2.subject, mail.body, webmail_link(client))  # fmt: skip
+            return _opened(account, item_id, mail_client.address, s2.sender, mail.to,
+                           s2.date, s2.subject, mail.body, webmail_link(mail_client))  # fmt: skip
         except ShilexError as exc:
             return {"ok": False, "error": exc.user_message}
 
     async def mail_reply(self, account: str, item_id: str, sender: str, subject: str) -> bool:
         """Hand the reply to the assistant: it asks what to say and the send is approved."""
-        which = (
-            "Gmail" if account == "gmail" else f"my email account {account.removeprefix('mail:')}"
-        )
-        field = "reply_to_message_id" if account == "gmail" else "reply_to_uid"
+        if account == "gmail":
+            return False  # Gmail messages use the local draft editor.
+        which = f"my email account {account.removeprefix('mail:')}"
         return await self.send_text(
             f"Help me reply to the email from {sender} about “{subject}” ({which}, "
-            f"{field} {item_id}). Ask me what to say if I haven't told you."
+            f"reply_to_uid {item_id}). Ask me what to say if I haven't told you."
         )
 
     # -- Google accounts --------------------------------------------------------------

@@ -27,6 +27,7 @@ from typing import Any, Protocol
 
 import httpx
 
+from shilex.branding import GOOGLE_PUBLISHER_SIGN_IN
 from shilex.core.errors import NotConnectedError, ShilexError
 from shilex.credentials.store import CredentialKey, CredentialStore, CredentialStoreError
 
@@ -36,7 +37,9 @@ log = logging.getLogger(__name__)
 # the publisher's app may offer it to everyone), so the app's own sign-in asks only to
 # *send* Gmail. People who set up their own Google project (Settings → Google → own
 # client) sign in with full Gmail access for themselves.
-SCOPE_GMAIL = "https://www.googleapis.com/auth/gmail.modify"  # read, draft, send
+SCOPE_GMAIL = "https://www.googleapis.com/auth/gmail.modify"  # legacy grants
+SCOPE_GMAIL_READ = "https://www.googleapis.com/auth/gmail.readonly"
+SCOPE_GMAIL_COMPOSE = "https://www.googleapis.com/auth/gmail.compose"
 SCOPE_GMAIL_SEND = "https://www.googleapis.com/auth/gmail.send"
 SCOPE_CALENDAR = "https://www.googleapis.com/auth/calendar.events"
 SCOPE_CONTACTS = "https://www.googleapis.com/auth/contacts.readonly"
@@ -49,12 +52,18 @@ SCOPES: tuple[str, ...] = (  # the app's own sign-in: all verifiable without an 
     SCOPE_CONTACTS,
     SCOPE_YOUTUBE,
 )  # fmt: skip
-FULL_SCOPES: tuple[str, ...] = (*SCOPES, SCOPE_GMAIL)  # with the user's own Google project
+FULL_SCOPES: tuple[str, ...] = (
+    *(scope for scope in SCOPES if scope != SCOPE_GMAIL_SEND),
+    SCOPE_GMAIL_READ,
+    SCOPE_GMAIL_COMPOSE,
+)
 
 
 def effective_scopes(granted: frozenset[str]) -> frozenset[str]:
     """Full Gmail access includes sending."""
-    return granted | {SCOPE_GMAIL_SEND} if SCOPE_GMAIL in granted else granted
+    if SCOPE_GMAIL in granted:
+        return granted | {SCOPE_GMAIL_READ, SCOPE_GMAIL_COMPOSE, SCOPE_GMAIL_SEND}
+    return granted | {SCOPE_GMAIL_SEND} if SCOPE_GMAIL_COMPOSE in granted else granted
 
 
 SIGN_IN_TIMEOUT_S = 600  # first sign-in has extra "unverified app" screens
@@ -81,7 +90,11 @@ class OAuthClient:
         except ValueError as exc:
             raise GoogleAuthError("bad client json", user_message="That isn't valid JSON.") from exc
         if isinstance(data, dict):
-            data = data.get("installed") or data.get("web") or data
+            if "web" in data and "installed" not in data:
+                raise GoogleAuthError(
+                    "web client", user_message="Choose OAuth credentials of type Desktop app."
+                )
+            data = data.get("installed") or data
         client_id = str(data.get("client_id", "")).strip() if isinstance(data, dict) else ""
         secret = str(data.get("client_secret", "")).strip() if isinstance(data, dict) else ""
         if not client_id.endswith(".apps.googleusercontent.com") or not secret:
@@ -124,6 +137,8 @@ BUILT_IN_CLIENT_FILE = Path(__file__).resolve().parents[2] / "resources" / "goog
 @cache
 def built_in_client() -> OAuthClient | None:
     """The publisher's client bundled with the app, if this build has one."""
+    if not GOOGLE_PUBLISHER_SIGN_IN:
+        return None
     try:
         return OAuthClient.parse(BUILT_IN_CLIENT_FILE.read_text(encoding="utf-8"))
     except (OSError, GoogleAuthError):
@@ -155,7 +170,9 @@ def browser_sign_in(client: OAuthClient, scopes: Sequence[str], cancel: threadin
 
     from shilex.integrations.google import loopback
 
-    flow = InstalledAppFlow.from_client_config(client.flow_config(), scopes=list(scopes))
+    flow = InstalledAppFlow.from_client_config(
+        client.flow_config(), scopes=list(scopes), autogenerate_code_verifier=True
+    )
     try:
         redirect = loopback.wait_for_redirect(
             flow,

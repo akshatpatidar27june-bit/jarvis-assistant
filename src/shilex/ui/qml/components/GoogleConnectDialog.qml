@@ -10,7 +10,7 @@ Popup {
     id: dialog
     modal: true
     focus: true
-    width: 520
+    width: Math.min(520, Overlay.overlay.width - 24)
     padding: 24
     anchors.centerIn: Overlay.overlay
     // Escape and Cancel always work; while Google's page is open they stop the sign-in
@@ -80,9 +80,8 @@ Popup {
                 ? "Finish signing in on the Google page that opened in your browser. This window updates automatically.\n\n"
                   + "If Google says “This app is blocked” or “Access blocked”, this Google account isn't approved "
                   + "as a tester yet: press Cancel and try another account."
-                : "You'll sign in on Google's own page in your browser — this app never sees your password. "
-                  + "Access is used for sending Gmail, Calendar, Contacts and YouTube, and can be removed any time. "
-                  + (dialog.needsClient ? "With your own Google project, reading Gmail works too." : "")
+                : "Sign in on Google's page in your browser. Gmail can read messages and save drafts. "
+                  + "Calendar, Contacts and YouTube use the access you grant on Google's consent screen."
         }
         ColumnLayout {
             visible: dialog.needsClient && !dialog.busy
@@ -95,7 +94,7 @@ Popup {
                 font.pixelSize: Theme.fontSmall
                 text: "Your own Google project: paste its OAuth client of type “Desktop app” "
                       + "(Google Cloud → APIs & Services → Credentials; enable the Gmail, Calendar, People and YouTube APIs, "
-                      + "and add yourself as a test user). Stored in your keychain. Then sign in again to get full Gmail."
+                      + "and add yourself as a test user). JARVIS saves the client in your system credential store."
             }
             AppButton {
                 text: "Choose downloaded client JSON…"

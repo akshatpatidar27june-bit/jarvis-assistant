@@ -33,6 +33,13 @@ handles simple commands right on your computer — "open Notes", "Chrome kholo",
 
 ## What it can do
 
+**Connections → Google** works on Windows and macOS with your own Google Cloud
+**Desktop app** OAuth client. Enable the Gmail, Calendar, People and YouTube APIs
+in that project, add your Google account as a test user if the project is in
+Testing, and import the downloaded OAuth JSON in JARVIS. Finish signing in
+in your browser. Under Gmail, choose **Open inbox** to read mail, see key sentences
+selected on-device, or edit and save a reply to Gmail Drafts.
+
 **Mission Control → Tools** opens Highlight, Clipboard, and Timers. On Windows,
 select text in a supported app and press **Ctrl+Shift+F8** to preview it before
 asking Gemini to explain it or fix its grammar. Turn on Clipboard History to

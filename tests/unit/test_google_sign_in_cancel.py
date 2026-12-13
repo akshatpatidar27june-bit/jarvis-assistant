@@ -38,7 +38,7 @@ def test_waiting_gives_up_after_the_timeout():
         loopback.wait_for_redirect(FakeFlow(), threading.Event(), 0.3, "ok", open_url=lambda u: 0)
 
 
-@pytest.mark.parametrize("query", ["code=abc&state=s", "error=access_denied&state=s"])
+@pytest.mark.parametrize("query", ["code=abc&state=state", "error=access_denied&state=state"])
 def test_googles_redirect_is_returned(query):
     flow = FakeFlow()
 
@@ -48,6 +48,10 @@ def test_googles_redirect_is_returned(query):
                 urllib.request.urlopen(f"{flow.redirect_uri}favicon.ico")
             except OSError:
                 pass  # 404: not the redirect, the app keeps waiting
+            try:
+                urllib.request.urlopen(f"{flow.redirect_uri}?code=wrong&state=wrong")
+            except OSError:
+                pass
             urllib.request.urlopen(f"{flow.redirect_uri}?{query}").read()
 
         threading.Thread(target=follow).start()

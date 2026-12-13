@@ -16,7 +16,13 @@ from typing import Any
 import httpx
 
 from shilex.core.errors import ShilexError
-from shilex.integrations.google.auth import SCOPE_GMAIL, GoogleAuthError, GoogleSession
+from shilex.integrations.google.auth import (
+    SCOPE_GMAIL_COMPOSE,
+    SCOPE_GMAIL_READ,
+    GoogleAuthError,
+    GoogleSession,
+    effective_scopes,
+)
 
 log = logging.getLogger(__name__)
 
@@ -49,6 +55,7 @@ class MailMessage:
     message_id_header: str
     references: str
     body: str
+    reply_to: str = ""
 
 
 @dataclass
@@ -167,7 +174,15 @@ class GmailClient:
     def can_read(self) -> bool:
         """Reading, searching and drafts need full Gmail access (own Google project);
         the app's own sign-in only allows sending."""
-        return SCOPE_GMAIL in self._auth.granted_scopes()
+        return SCOPE_GMAIL_READ in effective_scopes(self._auth.granted_scopes())
+
+    @property
+    def can_draft(self) -> bool:
+        return SCOPE_GMAIL_COMPOSE in effective_scopes(self._auth.granted_scopes())
+
+    def with_account(self, account: GoogleSession) -> GmailClient:
+        """Use the same transport with a single account pinned for the operation."""
+        return GmailClient(account, self._http)
 
     # -- reading -------------------------------------------------------------
 
@@ -294,6 +309,7 @@ class GmailClient:
             message_id_header=headers.get("message-id", ""),
             references=headers.get("references", ""),
             body=extract_body(payload),
+            reply_to=headers.get("reply-to", ""),
         )
 
 

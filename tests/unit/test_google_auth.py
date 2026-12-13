@@ -11,6 +11,7 @@ from shilex.integrations.google.accounts import GoogleAccounts, ServiceAuth
 from shilex.integrations.google.auth import (
     SCOPE_CALENDAR,
     SCOPE_GMAIL,
+    SCOPE_GMAIL_READ,
     SCOPES,
     GoogleAuth,
     GoogleAuthError,
@@ -75,10 +76,10 @@ async def test_connect_flow_and_service_cards():
     auth, vault, calls = make()
     account = GoogleAccountConnector(make.accounts)
     gmail = GoogleServiceConnector(
-        "gmail", "Gmail", "", SCOPE_GMAIL, ServiceAuth(make.accounts, "gmail")
+        "gmail", "Gmail", "", SCOPE_GMAIL_READ, ServiceAuth(make.accounts, "gmail")
     )
     assert account.status().connect_kind == "oauth_google_setup"
-    assert "invite only" in account.status().description  # the app's project, not verified
+    assert "personal Desktop OAuth client" in account.status().description
     assert gmail.status().state is ConnectorState.DISCONNECTED
 
     outcome = await account.connect(json.dumps(CLIENT))

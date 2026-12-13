@@ -59,14 +59,7 @@ class MailWatch:
             self._publish()
 
     def _gmail_ready(self) -> bool:
-        from shilex.integrations.google.auth import SCOPE_GMAIL
-
-        account = self._core.google.for_service("gmail")
-        return (
-            self._core.settings.current.features.gmail
-            and account is not None
-            and SCOPE_GMAIL in account.granted_scopes()
-        )
+        return self._core.settings.current.features.gmail and self._core.gmail.can_read
 
     async def _check_gmail(self, forced: bool) -> bool:
         if not self._gmail_ready():

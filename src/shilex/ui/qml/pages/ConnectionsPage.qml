@@ -7,6 +7,7 @@ import "../components"
 Item {
     id: page
     signal connectRequested(string connectorId)
+    signal gmailInboxRequested()
 
     readonly property var all: connectionsModel.connectors
     readonly property var googleIds: ["gmail", "google_calendar", "google_contacts", "youtube"]
@@ -63,7 +64,6 @@ Item {
                 metaText: page.all.filter(c => c.state === "connected").length + " CONNECTED"
                 description: "The services " + statusModel.assistantName + " can use. Connect your accounts, test access and choose which services stay active."
             }
-            Section { title: "AI"; cards: page.pick(page.aiIds) }
             ColumnLayout {
                 visible: page.google !== undefined
                 Layout.fillWidth: true
@@ -73,8 +73,10 @@ Item {
                     account: page.google || ({ state: "disconnected", detail: "", can_connect: false, can_test: false, can_disconnect: false })
                     services: page.pick(page.googleIds)
                     onConnectRequested: (id) => page.connectRequested(id)
+                    onInboxRequested: page.gmailInboxRequested()
                 }
             }
+            Section { title: "AI"; cards: page.pick(page.aiIds) }
             Section { title: "Messages & email"; cards: page.pick(page.messageIds) }
             Section { title: "Other"; cards: page.others }
             Text {

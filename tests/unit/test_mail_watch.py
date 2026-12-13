@@ -11,6 +11,7 @@ from shilex.integrations.mail.client import MailAccount, MailClient, MailSummary
 
 class FakeGmail:
     account = "me@gmail.com"
+    can_read = True
 
     def __init__(self):
         self.history = "1"

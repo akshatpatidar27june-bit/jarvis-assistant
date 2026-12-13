@@ -11,6 +11,7 @@ CoreOrb 1.0 CoreOrb.qml
 StatusBar 1.0 StatusBar.qml
 DesktopCompanion 1.0 DesktopCompanion.qml
 DailyToolsDialog 1.0 DailyToolsDialog.qml
+GmailInboxDialog 1.0 GmailInboxDialog.qml
 NavRail 1.0 NavRail.qml
 TaskTimeline 1.0 TaskTimeline.qml
 StepRow 1.0 StepRow.qml

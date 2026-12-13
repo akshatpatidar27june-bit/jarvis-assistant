@@ -15,10 +15,10 @@ PUBLISHER: Final = "h4harshill"
 # Where in-app feedback goes. Empty = no feedback address yet: the send_feedback tool
 # isn't offered and "Report a problem" says so. Set it when the new address is ready.
 FEEDBACK_EMAIL: Final = ""
-# Offer "Sign in with Google"? Off until Google verifies the app (docs/GOOGLE_VERIFICATION.md):
-# no Google cards, and features use their no-sign-in paths (email opens in the browser,
-# the Mac Calendar...). Saved Google sign-ins stay in the keychain, unused, for later.
-GOOGLE_SIGN_IN: Final = False
+# Personal desktop OAuth projects are supported. Enable publisher OAuth separately
+# only after Google approves the production client.
+GOOGLE_SIGN_IN: Final = True
+GOOGLE_PUBLISHER_SIGN_IN: Final = False
 
 # Public pages (also entered on Google's OAuth Branding page). LICENSE_VERSION is
 # the date of the terms users accept at first launch; bump it when they change.

@@ -10,11 +10,11 @@ from PySide6.QtCore import Slot
 if TYPE_CHECKING:
     from shilex.app.gateway import CommandGateway
     from shilex.ui.viewmodels.conversation import NoticeViewModel, TranscriptModel
+    from shilex.ui.viewmodels.mail import OpenMailViewModel
     from shilex.ui.viewmodels.pages import (
         ContactsViewModel,
         GoogleAccountsViewModel,
         MemoryViewModel,
-        OpenMailViewModel,
         RemoteViewModel,
         RoutinesViewModel,
         SetupViewModel,
@@ -40,6 +40,7 @@ class PageSlots:
             self,
             command: Callable[[CommandGateway], Coroutine[Any, Any, T]],
             on_done: Callable[[T], None] | None = None,
+            on_error: Callable[[str], None] | None = None,
         ) -> None: ...
 
     @Slot(str)
@@ -134,10 +135,35 @@ class PageSlots:
     def deleteRoutine(self, routine_id: str) -> None:
         self._call(lambda g: g.routine_delete(routine_id), lambda _r: self.refreshRoutines())
 
+    @Slot(str)
+    def searchGmail(self, query: str) -> None:
+        if self.openMail.property("inboxLoading"):
+            return
+        self.openMail.start_inbox()
+        self._call(
+            lambda g: g.gmail_inbox(query),
+            self.openMail.set_inbox,
+            on_error=lambda error: self.openMail.set_inbox({"error": error}),
+        )
+
+    @Slot(str, str, str)
+    def saveGmailReply(self, item_id: str, address: str, body: str) -> None:
+        if self.openMail.start_draft():
+            self._call(
+                lambda g: g.gmail_save_reply(item_id, address, body),
+                self.openMail.finish_draft,
+                on_error=self.openMail.finish_draft,
+            )
+
     @Slot(str, str)
-    def showMail(self, account: str, item_id: str) -> None:
+    @Slot(str, str, str)
+    def showMail(self, account: str, item_id: str, address: str = "") -> None:
         self.openMail.start()
-        self._call(lambda g: g.mail_open(account, item_id), self.openMail.set_mail)
+        self._call(
+            lambda g: g.mail_open(account, item_id, address),
+            self.openMail.set_mail,
+            on_error=lambda error: self.openMail.set_mail({"error": error}),
+        )
 
     @Slot()
     def closeMail(self) -> None:

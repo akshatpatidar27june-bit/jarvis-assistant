@@ -320,35 +320,6 @@ class GoogleAccountsViewModel(QObject, EventHandler):
         return  # refreshed by the bridge
 
 
-class OpenMailViewModel(QObject, EventHandler):
-    """The email opened from the dashboard."""
-
-    changed = Signal()
-
-    mail = prop("mail", "QVariantMap", changed)
-    loading = prop("loading", bool, changed)
-
-    def __init__(self) -> None:
-        super().__init__()
-        self._mail: dict[str, Any] = {}
-        self._loading = False
-
-    def start(self) -> None:
-        self._mail, self._loading = {}, True
-        self.changed.emit()
-
-    def set_mail(self, mail: dict[str, Any]) -> None:
-        self._mail, self._loading = mail, False
-        self.changed.emit()
-
-    def clear(self) -> None:
-        self._mail, self._loading = {}, False
-        self.changed.emit()
-
-    def handle(self, event_type: str, payload: dict[str, Any]) -> None:
-        return
-
-
 class RoutinesViewModel(QObject, EventHandler):
     """Settings → Routines."""
 

@@ -67,7 +67,7 @@ DashCard {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: core.showMail(row.modelData.account, row.modelData.id)
+                onClicked: core.showMail(row.modelData.account, row.modelData.id, row.modelData.address || "")
             }
         }
     }

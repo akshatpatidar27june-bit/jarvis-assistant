@@ -10,7 +10,8 @@ GlassPanel {
     required property var account          // the "google" connector
     required property var services         // gmail, google_calendar, google_contacts, youtube
     signal connectRequested(string connectorId)
-    property bool expanded: false
+    signal inboxRequested()
+    property bool expanded: true
 
     readonly property var emails: googleAccountsModel.emails
     readonly property var features: settingsModel.values.features || ({})
@@ -107,7 +108,7 @@ GlassPanel {
                 visible: card.account.state !== "disconnected" && card.emails.length < 5
                 text: "Add account"; implicitHeight: 32
                 enabled: !card.busy
-                onClicked: core.connectorConnect("google", "")
+                onClicked: card.connectRequested("google")
             }
             AppButton {
                 visible: card.busy
@@ -167,6 +168,14 @@ GlassPanel {
                             color: Theme.textMuted; font.pixelSize: Theme.fontSmall
                             elide: Text.ElideRight; Layout.fillWidth: true
                         }
+                    }
+                    AppButton {
+                        objectName: row.modelData.id === "gmail" ? "gmailInboxButton" : ""
+                        visible: row.modelData.id === "gmail" && row.on
+                        enabled: row.modelData.state === "connected"
+                        text: "Open inbox"
+                        implicitHeight: 28
+                        onClicked: card.inboxRequested()
                     }
                     AppButton {
                         visible: row.on && row.modelData.state !== "connected" && card.account.state !== "disconnected"

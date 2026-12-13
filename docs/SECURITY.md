@@ -107,25 +107,21 @@ certificate (key file readable only by the user). Phones show a one-time
 
 ## OAuth (Milestone 2)
 
-Gmail/Calendar use Google's installed-app OAuth (system browser, PKCE,
-loopback redirect), minimal scopes, refresh token in the vault. The app never
-asks for Google/Microsoft passwords. The publisher's client asks only for
-scopes Google can verify without a paid audit: `gmail.send` (not `gmail.modify`,
-which is restricted and needs a yearly CASA assessment), `calendar.events`,
-`contacts.readonly`, `youtube.readonly`. Gmail reading, searching and drafts work
-only when the user brings their own OAuth client (`GOOGLE_OAUTH_CLIENT` in the
-vault), which then requests `gmail.modify` for that user alone; the reading tools
-are hidden from the model otherwise (`gmail_read` group in tools/features.py).
-Decided 2026-10-31 so the app can be verified for any number of users at no cost.
-Until the app is verified, only listed testers can sign in to Google, so
+Gmail and Calendar use Google's installed-app OAuth with the system browser,
+PKCE, a loopback redirect, and refresh tokens in the system credential store.
+This build enables users' own Desktop OAuth clients. Google grants Gmail
+read access and draft access through `gmail.readonly` and `gmail.compose`.
+Gmail's inbox, local key sentences, and draft editor stay in the desktop UI.
+Saving a draft sends the draft to the selected user's Gmail account. The
+general AI session receives no Gmail message data from this workflow.
+Publisher OAuth remains disabled until its client is approved. Google
+enforces access to OAuth projects in Testing through their test-user list.
+For a browser compose workflow,
 `email_compose` (integrations/compose.py) needs no account at all: it opens the
 filled-in email in Gmail on the web, Outlook on the web or the Mail app, and the user
 presses Send there. The app sends nothing; recipients come from the user's words or
 saved contacts (several matches: it asks). The email text sits in that link, so it
 can appear in the browser's history.
-While `GOOGLE_SIGN_IN` (branding.py) is off, the app shows no Google cards, every Google
-account reads as signed out (tokens stay in the keychain, untouched) and the Gmail tools
-are hidden.
 Calendar works the same way: without Google, calendar tools use the Mac Calendar
 app (EventKit, macOS permission prompt; platform/macos/calendar_source.py), with the
 same approvals, and can't invite guests. With no calendar at all (Windows without

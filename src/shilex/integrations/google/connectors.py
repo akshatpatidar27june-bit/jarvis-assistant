@@ -8,8 +8,8 @@ from shilex.integrations.google.accounts import GoogleAccounts, ServiceAuth
 from shilex.integrations.google.auth import (
     SCOPE_CALENDAR,
     SCOPE_CONTACTS,
-    SCOPE_GMAIL,
-    SCOPE_GMAIL_SEND,
+    SCOPE_GMAIL_COMPOSE,
+    SCOPE_GMAIL_READ,
     SCOPE_YOUTUBE,
     GoogleSession,
     OAuthClient,
@@ -52,11 +52,15 @@ class GoogleAccountConnector:
                 if self._accounts.has_client()
                 else ("Needs a Google OAuth client (one-time setup)")
             )
+        suffix = ""
+        if not self._accounts.has_client():
+            suffix = " · personal Desktop OAuth client required"
+        elif not self._accounts.first_slot.own_client():
+            suffix = INVITE_ONLY
         return ConnectorStatus(
             id=self.id,
             name="Google accounts" if len(self._accounts.emails()) > 1 else "Google account",
-            description="Gmail, Calendar, Contacts and YouTube via Google sign-in"
-            + ("" if self._accounts.first_slot.own_client() else INVITE_ONLY),
+            description="Gmail, Calendar, Contacts and YouTube via Google sign-in" + suffix,
             state=state,
             detail=detail,
             # When everything works, there's nothing to reconnect: use Add account.
@@ -154,8 +158,8 @@ def google_connectors(
             "gmail",
             "gmail",
             "Gmail",
-            "Send email (reading needs your own Google project)",
-            SCOPE_GMAIL_SEND,
+            "Read email, summarize it locally, and save reply drafts",
+            SCOPE_GMAIL_READ,
         ),
         ("google_calendar", "calendar", "Google Calendar", "Events and reminders", SCOPE_CALENDAR),
         (
@@ -176,7 +180,7 @@ def google_connectors(
                 desc,
                 scope,
                 ServiceAuth(accounts, service),
-                (SCOPE_GMAIL, "sending only") if cid == "gmail" else None,
+                (SCOPE_GMAIL_COMPOSE, "draft permission missing") if cid == "gmail" else None,
             )
             for cid, service, name, desc, scope in services
         ),
