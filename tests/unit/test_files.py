@@ -40,12 +40,24 @@ def pptx(path: Path, *slides: str) -> Path:
 
 
 def pdf(path: Path, text: str) -> Path:
-    from PySide6.QtGui import QPdfWriter, QTextDocument
+    from pypdf import PdfWriter
+    from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 
-    writer = QPdfWriter(str(path))
-    doc = QTextDocument()
-    doc.setPlainText(text)
-    doc.print_(writer)
+    writer = PdfWriter()
+    page = writer.add_blank_page(width=612, height=792)
+    font = DictionaryObject({
+        NameObject("/Type"): NameObject("/Font"),
+        NameObject("/Subtype"): NameObject("/Type1"),
+        NameObject("/BaseFont"): NameObject("/Helvetica"),
+    })  # fmt: skip
+    page[NameObject("/Resources")] = DictionaryObject({
+        NameObject("/Font"): DictionaryObject({NameObject("/F1"): font}),
+    })  # fmt: skip
+    lines = [f"<{line.encode('ascii').hex()}> Tj T*" for line in text.splitlines()]
+    stream = DecodedStreamObject()
+    stream.set_data("\n".join(["BT /F1 12 Tf 15 TL 30 750 Td", *lines, "ET"]).encode("ascii"))
+    page.replace_contents(stream)
+    writer.write(path)
     return path
 
 
@@ -105,7 +117,7 @@ def test_word_powerpoint_html_and_text_are_read(home):
     assert "sk-proj" not in notes and "[hidden]" in notes and "End" in notes
 
 
-def test_pdf_text_and_password_protected_pdf(home, qapp):
+def test_pdf_text_and_password_protected_pdf(home):
     text = files.read_text(
         pdf(home / "Downloads" / "invoice.pdf", "Invoice 4521\nTotal Rs 18,500\nDue 30 Nov")
     )
@@ -118,6 +130,13 @@ def test_pdf_text_and_password_protected_pdf(home, qapp):
     writer.write(locked)
     with pytest.raises(files.FileProblem, match="password-protected"):
         files.read_text(locked)
+
+
+def test_short_pdf_is_read_and_blank_pdf_is_rejected(home):
+    folder = home / "Downloads"
+    assert "Invoice" in files.read_text(pdf(folder / "short.pdf", "Invoice"))
+    with pytest.raises(files.FileProblem, match="no text"):
+        files.read_text(pdf(folder / "blank.pdf", ""))
 
 
 # -- the tools ---------------------------------------------------------------------------

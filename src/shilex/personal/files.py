@@ -170,13 +170,12 @@ def _pdf(path: Path) -> str:
         reader = PdfReader(path)
         if reader.is_encrypted and not reader.decrypt(""):
             raise FileProblem("That PDF is password-protected.")
-        pages = reader.pages[:MAX_PDF_PAGES]
-        text = "\n".join(f"[Page {i}]\n{p.extract_text() or ''}" for i, p in enumerate(pages, 1))
+        pages = [(page.extract_text() or "").strip() for page in reader.pages[:MAX_PDF_PAGES]]
     except (PdfReadError, ValueError, KeyError) as exc:
         raise FileProblem("That PDF couldn't be read.") from exc
-    if len(text.replace("[Page", "").split()) < 5 * len(pages):
+    if not any(pages):
         raise FileProblem("That PDF is scanned images, with no text I can read.")
-    return text
+    return "\n".join(f"[Page {number}]\n{text}" for number, text in enumerate(pages, 1))
 
 
 def read_text(path: Path, home: Path | None = None) -> str:
