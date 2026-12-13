@@ -34,7 +34,8 @@ The app doesn't log Google's exact error codes yet (BASE-008), so this table is 
 - Tokens are kept in the OS keychain.
 - Several accounts (up to 5).
 
-**Status:** switched off by `branding.GOOGLE_SIGN_IN = False`. Saved tokens are kept, unused.
+**Status:** the app supports Google Connections with a personal Desktop OAuth project.
+Production sign-in without JSON import needs an approved publisher client in the build.
 
 **Safe to restore?** Yes, technically: no embedded WebView, and no secret treated as truly secret. But first:
 1. **MAIL-001:** the data boundary.

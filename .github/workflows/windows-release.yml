@@ -15,7 +15,8 @@ jobs:
       - uses: astral-sh/setup-uv@v5
       - run: uv python install 3.12
       - run: uv sync --all-groups
-      - name: Built-in Google sign-in (from the GOOGLE_CLIENT_JSON secret, if set)
+      - name: Bundle the approved Google Desktop OAuth client
+        if: vars.GOOGLE_PUBLISHER_OAUTH_APPROVED == 'true'
         shell: pwsh
         env:
           GOOGLE_CLIENT_JSON: ${{ secrets.GOOGLE_CLIENT_JSON }}
@@ -25,7 +26,7 @@ jobs:
             Set-Content -Path src/shilex/resources/google_client.json -Value $env:GOOGLE_CLIENT_JSON -NoNewline
             Write-Host "Google client included"
           } else {
-            Write-Host "No GOOGLE_CLIENT_JSON secret: users will add their own Google client"
+            throw "GOOGLE_CLIENT_JSON is required when publisher OAuth is enabled"
           }
       - name: Inno Setup
         shell: pwsh

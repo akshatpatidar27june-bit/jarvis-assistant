@@ -67,3 +67,10 @@ keep working meanwhile.
 ## After approval
 Everyone can sign in, no 7-day sign-out. Rebuild and release the app (the bundled client
 doesn't change). Don't add scopes later without a new review.
+
+Put the approved Desktop OAuth JSON in the release build for each platform. For a macOS
+build from source, save it as `src/shilex/resources/google_client.json` before packaging.
+For Windows CI, set the `GOOGLE_CLIENT_JSON` GitHub Actions secret and set
+`GOOGLE_PUBLISHER_OAUTH_APPROVED` to `true` as a repository Actions variable. Keep the
+client file out of version control. After installing each build, open Connections and
+verify that **Sign in with Google** opens the browser without asking for a local file.
