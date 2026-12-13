@@ -8,6 +8,7 @@ on:
 jobs:
   build:
     runs-on: windows-latest
+    timeout-minutes: 25
     env:
       QT_QPA_PLATFORM: offscreen
     steps:
@@ -41,6 +42,7 @@ jobs:
         run: Remove-Item -ErrorAction SilentlyContinue src/shilex/resources/google_client.json
       - name: Smoke test (install silently, start, still running after 25 s, uninstall)
         shell: pwsh
+        timeout-minutes: 5
         run: |
           Expand-Archive dist/JARVIS-*-Windows.zip -DestinationPath smoke
           $setup = Get-ChildItem smoke/JARVIS-Setup-*.exe | Select-Object -First 1
@@ -57,7 +59,10 @@ jobs:
           New-Item -ItemType Directory -Force -Path $data | Out-Null
           Set-Content -Path (Join-Path $data "keep-me.txt") -Value "user data"
           $log = Join-Path $env:TEMP "jarvis-update.log"
-          Start-Process $setup.FullName -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CLOSEAPPLICATIONS", "/FORCECLOSEAPPLICATIONS", "/RELAUNCH=1", "/LOG=$log" -Wait
+          # Start-Process -Wait also waits for the relaunched JARVIS child process.
+          $update = Start-Process $setup.FullName -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CLOSEAPPLICATIONS", "/FORCECLOSEAPPLICATIONS", "/RELAUNCH=1", "/LOG=$log" -PassThru
+          if (-not $update.WaitForExit(120000)) { Get-Content $log -Tail 30; throw "The update installer timed out" }
+          if ($update.ExitCode -ne 0) { Get-Content $log -Tail 30; throw "The update installer exited with code $($update.ExitCode)" }
           Start-Sleep -Seconds 15
           if (-not $app.HasExited) { throw "the update didn't close the running JARVIS" }
           $again = Get-Process -Name JARVIS -ErrorAction SilentlyContinue
