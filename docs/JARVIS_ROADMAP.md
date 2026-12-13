@@ -2,21 +2,21 @@ JARVIS Roadmap
 
 ## Delivery checklist · 13 December 2026
 
-The Linux Cloud run uses an isolated profile and sample data. The checked items below
-describe the code present in this repository. The platform columns record native
-verification separately. Earlier Windows results in the original entries below
-apply to the commits listed there.
+The Linux Cloud run uses an isolated profile and sample data. The platform columns
+below track individual workflows on real apps and accounts. Automated test results
+are listed separately. Earlier Windows results in the original entries below apply
+to the commits listed there.
 
 | # | Roadmap item | Delivered in this pass | Still open | Windows | macOS |
 |---|---|---|---|---|---|
 | 1 | Screenshot and download organizer | Folder watching, recent-file scan, PDF text and optional local screenshot OCR, exact move preview with overwrite protection | Native filesystem and OCR checks | Pending | Pending |
 | 2 | Clipboard history | Existing opt-in local history, search by type or time, paste without submitting, and additional macOS private clipboard markers | Live cross-app paste and private-marker checks | Earlier history test | Pending |
 | 3 | Smart audio and mic guard | Select JARVIS input/output and mute or unmute the supported default system mic | OS-wide default device switching and speaking-while-muted call warning | Pending | Pending |
-| 4 | Meeting prep | Set volume, pause accessible playing media, and open a named scratchpad with one command | Automatically enable Do Not Disturb and verify browser media control | Pending | Pending |
+| 4 | Meeting prep | Set volume, pause accessible playing media, open a named scratchpad, and run a user-selected macOS Focus shortcut | Windows Do Not Disturb and live browser media checks | Pending | Pending |
 | 5 | Highlight-and-Ask | Windows UI Automation plus macOS selected text through Accessibility, a distinct global shortcut, explanation, summary and grammar actions | Physical shortcuts on each platform, real Mac app selection, and connected Gemini reply | Registration previously checked | Pending |
 | 6 | Dictated snippets | Reviewed insertion through the existing desktop typing tool, without submission | Live dictation and Slack, WhatsApp Web and email compatibility | Pending | Pending |
 | 7 | Tab sessions | Save selected links to a named local Markdown file and restore them | Collect and close selected live browser tabs automatically | Pending | Pending |
-| 8 | Article and video takeaways | Up to three local excerpts from supplied text or the current accessible browser text | Open or fetch video transcripts automatically where supported | Pending | Pending |
+| 8 | Article and video takeaways | Up to three local excerpts from supplied or accessible browser text, with an attempt to open the browser's **Show transcript** button | Real-player verification, plus a fallback for sites without accessible transcript controls | Pending | Pending |
 | 9 | Timers and app limits | Persistent one-shot reminders and opt-in daily foreground-app warnings | Per-site usage limits and native foreground checks | Earlier timer test | Pending |
 | 10 | End-of-day wrap-up | Completed tasks, changes in chosen folders, and a short list for tomorrow | Native checks, including external drive or protected folder behavior | Pending | Pending |
 | 11 | Google and email connections | Existing Google and mailbox connectors, local Gmail summaries, reply drafts, and support for an installed publisher OAuth client | Publisher's approved client, live Google sign-in, and production Gmail scope coverage | Earlier test mailbox | Pending |
@@ -25,17 +25,42 @@ apply to the commits listed there.
 - [x] Keep the original roadmap and its historical results.
 - [x] Implement and test the local changes available in this environment.
 - [x] Render the native Cloud Desktop demo with sample data.
-- [ ] Run the regular Windows app and verify the new code on a Windows machine.
+- [x] Run the full automated suite on Linux, Windows and macOS.
+- [x] Build and launch the Windows installer on a native Windows runner.
+- [ ] Verify physical shortcuts and live integrations in the regular Windows app.
 - [ ] Run the regular macOS app and verify the new code on a Mac.
 - [ ] Supply the publisher's approved Desktop OAuth client and complete live account coverage.
 - [ ] Verify live audio with an actual input/output device and a connected Gemini account.
 - [ ] Complete the remaining behavior listed in the table.
 
+### Automated verification
+
+- Linux passed 568 tests. The regular source entry point started with the scripted
+  provider, and the preview produced 12 native screenshots with no QML warnings.
+  Tab-session saving, article takeaways, reminders, and the daily wrap-up ran
+  through the normal executor with sample data. The organizer read a synthetic
+  screenshot with local OCR, generated a move preview, and moved the file.
+- Windows passed 574 tests on `141bfba`. [Windows CI](https://github.com/akshatpatidar27june-bit/jarvis-assistant/actions/runs/49124318346)
+- macOS passed 584 tests on `141bfba`. [macOS CI](https://github.com/akshatpatidar27june-bit/jarvis-assistant/actions/runs/49124318210)
+- The Windows installer on `e891f8c` installed and launched JARVIS, updated it in
+  place, relaunched it with its data intact, and uninstalled it. The runner uploaded
+  the installer and setup guide. [Windows installer run](https://github.com/akshatpatidar27june-bit/jarvis-assistant/actions/runs/49124699475)
+
 The organizer uses Tesseract on PATH for local screenshot text when available. It can
-suggest a name from the file date when there is no readable text. The organiser only
+suggest a name from the file date when there is no readable text. The organizer only
 moves a file after the user approves the exact source and destination, and both paths
 must be on the same volume. Site-level limits, automatic tab closing and the call mute
 warning are still open.
+
+### Try these in JARVIS
+
+- “Watch my Downloads and Screenshots folders for files to organize.” Give the exact folders when asked.
+- “Prepare for my meeting at 25% volume and open Project Sync notes.” On macOS, name the Focus shortcut if you've set one up.
+- “Draft this for Slack and leave it in the focused field for review.”
+- “Save these links as Project Research,” then “Restore Project Research.”
+- “Give me three takeaways from the current video's transcript.”
+- “Warn me after 45 minutes a day in this app.”
+- “Wrap up my day using the folders I chose for the organizer.”
 
 ### Integration verification
 
