@@ -25,6 +25,21 @@ def _code(value: int) -> str:
     return value.to_bytes(4, "big").decode("latin-1")
 
 
+def mute_input(muted: bool) -> bool:
+    device = ctypes.c_uint32()
+    if not _read(_SYSTEM_OBJECT, "dIn ", device) or not device.value:
+        return False
+    value = ctypes.c_uint32(int(muted))
+    address = _Address(_fourcc("mute"), _fourcc("inpt"), 0)
+    status = _coreaudio().AudioObjectSetPropertyData(
+        device.value, ctypes.byref(address), 0, None, ctypes.sizeof(value), ctypes.byref(value)
+    )
+    actual = ctypes.c_uint32()
+    return (
+        status == 0 and _read(device.value, "mute", actual, "inpt") and actual.value == value.value
+    )
+
+
 def default_output() -> OutputRoute | None:
     device = ctypes.c_uint32()
     if not _read(_SYSTEM_OBJECT, "dOut", device) or not device.value:

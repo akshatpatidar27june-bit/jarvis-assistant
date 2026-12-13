@@ -61,6 +61,10 @@ def _coreaudio() -> Any:
         ctypes.c_uint32, ptr(_Address), ctypes.c_uint32, ctypes.c_void_p,
         ptr(ctypes.c_uint32), ctypes.c_void_p,
     ]  # fmt: skip
+    lib.AudioObjectSetPropertyData.argtypes = [
+        ctypes.c_uint32, ptr(_Address), ctypes.c_uint32, ctypes.c_void_p,
+        ctypes.c_uint32, ctypes.c_void_p,
+    ]  # fmt: skip
     return lib
 
 

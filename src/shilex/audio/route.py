@@ -49,14 +49,15 @@ def current_output() -> OutputRoute | None:
     try:
         if sys.platform == "darwin":
             from shilex.platform.macos.audio_route import default_output
-        elif sys.platform == "win32":
+
+            return default_output()
+        if sys.platform == "win32":
             from shilex.platform.windows.audio_route import default_output
-        else:
-            return None
-        return default_output()
+
+            return default_output()
     except Exception as exc:
         log.debug("couldn't read the audio output: %s", exc)
-        return None
+    return None
 
 
 def refresh_portaudio() -> None:

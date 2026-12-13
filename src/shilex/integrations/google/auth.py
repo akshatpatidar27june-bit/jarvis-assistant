@@ -27,7 +27,6 @@ from typing import Any, Protocol
 
 import httpx
 
-from shilex.branding import GOOGLE_PUBLISHER_SIGN_IN
 from shilex.core.errors import NotConnectedError, ShilexError
 from shilex.credentials.store import CredentialKey, CredentialStore, CredentialStoreError
 
@@ -137,8 +136,6 @@ BUILT_IN_CLIENT_FILE = Path(__file__).resolve().parents[2] / "resources" / "goog
 @cache
 def built_in_client() -> OAuthClient | None:
     """The publisher's client bundled with the app, if this build has one."""
-    if not GOOGLE_PUBLISHER_SIGN_IN:
-        return None
     try:
         return OAuthClient.parse(BUILT_IN_CLIENT_FILE.read_text(encoding="utf-8"))
     except (OSError, GoogleAuthError):

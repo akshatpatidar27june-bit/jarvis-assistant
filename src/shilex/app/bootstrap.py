@@ -114,14 +114,18 @@ async def build_core(options: CoreOptions) -> Core:
     db = Database(options.paths.database_file)
     await asyncio.to_thread(db.open)
     meta = MetaStore(db)
-    utilities = DesktopUtilities(
-        clock, bus, meta, lambda: settings.current.privacy.clipboard_history
-    )
     auth = LocalOnlyAuthService(meta, lambda: settings.current.general.user_display_name)
     device = load_device_identity(meta)
     log.info("device %s", device.device_id)
     platform = create_platform_services()
     platform = dataclasses.replace(platform, volume=AnnouncingVolume(platform.volume, bus))
+    utilities = DesktopUtilities(
+        clock,
+        bus,
+        meta,
+        lambda: settings.current.privacy.clipboard_history,
+        platform.screen.frontmost_app if platform.screen else None,
+    )
     choice = lambda svc: str(getattr(settings.current.google, svc))  # noqa: E731
     google = GoogleAccounts(credentials, choice, enabled=GOOGLE_SIGN_IN)
     gmail = GmailClient(ServiceAuth(google, "gmail"))
@@ -173,7 +177,7 @@ async def build_core(options: CoreOptions) -> Core:
 
     for spec in [
         *builtin_tools(recordings_folder=lambda: settings.current.recordings.folder),
-        *desktop_utility_tools(utilities, settings),
+        *desktop_utility_tools(utilities, settings, options.paths.data_dir, todos),
         *compose_tools(platform.urls.open, contacts),
         *calendar_tools(calendar, contacts),
         *calendar_link_tools(platform.urls.open),
@@ -208,8 +212,9 @@ async def build_core(options: CoreOptions) -> Core:
     ]:
         registry.register(spec)
     s = settings.current  # tool groups; background re-applies them on changes
-    groups = disabled_features(s.features, s.ai.search, gmail.can_read, calendar.has_source())
-    registry.set_disabled(groups)
+    registry.set_disabled(
+        disabled_features(s.features, s.ai.search, gmail.can_read, calendar.has_source())
+    )
     audit = SqliteAudit(db)
     tasks = TaskEngine(bus, clock, SqliteTaskSink(db))
     confirmations = ConfirmationService(bus, clock, audit)
@@ -285,7 +290,6 @@ async def build_core(options: CoreOptions) -> Core:
     for spec in [*screen_tools(live_screen), *agent_tools(ai_router, live_screen)]:
         registry.register(spec)
     state = AssistantStateMachine(bus, loop)
-
     evidence = SpeechEvidence()
     voice = None
     if options.audio:
@@ -306,7 +310,6 @@ async def build_core(options: CoreOptions) -> Core:
     )  # fmt: skip
 
     connectors = ConnectorRegistry(bus)
-
     pending_stops: set[asyncio.Task[None]] = set()
 
     def key_changed() -> None:
@@ -333,7 +336,6 @@ async def build_core(options: CoreOptions) -> Core:
     for card in ai_cards:
         connectors.register(card)
     connectors.register(MailConnector(mail))
-
     diagnostics = DiagnosticsRunner(bus, clock)
     for check in (
         checks.gemini_check(lambda: provider.health_check(settings.current.ai.model)),

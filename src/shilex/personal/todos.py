@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import sqlite3
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from enum import StrEnum
 from typing import Any, ClassVar
 
@@ -159,6 +159,14 @@ class TodoList:
             rows = await self._query("status != 'completed'", ())
         if view not in (View.OPEN, View.COMPLETED):
             rows = [t for t in rows if t.view(today) is view]
+        return rows[:limit]
+
+    async def completed_since(self, since: datetime, limit: int = 50) -> list[Todo]:
+        rows = await self._query(
+            "status = 'completed' AND julianday(completed_at) >= julianday(?)",
+            (since.isoformat(),),
+            order="julianday(completed_at) DESC",
+        )
         return rows[:limit]
 
     async def find(self, query: str) -> list[Todo]:

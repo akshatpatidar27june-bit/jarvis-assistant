@@ -75,6 +75,7 @@ class CommandGateway(PageCommands):
         text = text.strip()
         instructions = {
             "explain": "Explain the selected text in two sentences.",
+            "summarize": "Summarize the selected text in three short points.",
             "grammar": "Correct the selected text's grammar and return the corrected wording.",
         }
         if not text or len(text) > 4000 or private_text(text) or operation not in instructions:

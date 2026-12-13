@@ -13,6 +13,9 @@ GlassPanel {
     readonly property string feature: ({ gmail: "gmail", google_calendar: "calendar",
         google_contacts: "contacts", whatsapp: "whatsapp", youtube: "music", mail: "mail" })[connector.id] || ""
     readonly property bool on: feature === "" || (settingsModel.values.features || {})[feature] !== false
+    readonly property string access: ({ gemini: "Gemini API key", anthropic: "Anthropic API key",
+        openai: "OpenAI API key", brave_search: "Brave Search API key",
+        whatsapp: "WhatsApp linked device", mail: "Mailbox sign-in or app password" })[connector.id] || ""
 
     function tone(state) {
         return state === "connected" ? Theme.success
@@ -66,6 +69,14 @@ GlassPanel {
             }
         }
         Text { text: card.connector.description; color: Theme.textMuted; font.pixelSize: Theme.fontSmall; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+        Text {
+            visible: card.access !== ""
+            text: "Requires " + card.access
+            color: Theme.textFaint
+            font.pixelSize: Theme.fontSmall
+            wrapMode: Text.WordWrap
+            Layout.fillWidth: true
+        }
         Text {
             text: connectionsModel.busyId === card.connector.id
                 ? (card.connector.connect_kind === "qr"

@@ -62,7 +62,7 @@ Item {
                 title: "Connections"
                 iconName: "link"
                 metaText: page.all.filter(c => c.state === "connected").length + " CONNECTED"
-                description: "The services " + statusModel.assistantName + " can use. Connect your accounts, test access and choose which services stay active."
+                description: "Browse integrations, see what access each one needs, and connect or test the services you use."
             }
             ColumnLayout {
                 visible: page.google !== undefined

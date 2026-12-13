@@ -25,16 +25,25 @@ from PySide6.QtCore import QObject, Signal
 log = logging.getLogger(__name__)
 
 LABEL = "⌘⇧Space" if sys.platform == "darwin" else "Ctrl+Shift+Space"
+HIGHLIGHT_LABEL = "⌘⇧F8" if sys.platform == "darwin" else "Ctrl+Shift+F8"
 
 
 class GlobalHotkey(QObject):
     pressed = Signal()  # emitted on the GUI thread (queued from the Windows thread)
 
     def __init__(
-        self, parent: QObject | None = None, *, windows_key: int = 0x20, label: str = LABEL
+        self,
+        parent: QObject | None = None,
+        *,
+        windows_key: int = 0x20,
+        mac_key: int = 49,
+        hotkey_id: int = 1,
+        label: str = LABEL,
     ) -> None:
         super().__init__(parent)
         self._windows_key = windows_key
+        self._mac_key = mac_key
+        self._hotkey_id = hotkey_id
         self._label = label
         self._mac: dict[str, Any] = {}
         self._win_thread: threading.Thread | None = None
@@ -86,8 +95,21 @@ class GlobalHotkey(QObject):
         ]  # fmt: skip
         carbon.UnregisterEventHotKey.argtypes = [ctypes.c_void_p]
         carbon.RemoveEventHandler.argtypes = [ctypes.c_void_p]
+        carbon.GetEventParameter.argtypes = [
+            ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32, ctypes.c_void_p,
+            ctypes.c_uint32, ctypes.c_void_p, ctypes.POINTER(EventHotKeyID),
+        ]  # fmt: skip
+        signature = int.from_bytes(b"SHLX", "big")
+        direct_object = int.from_bytes(b"----", "big")
+        hotkey_type = int.from_bytes(b"hkid", "big")
 
-        def on_hotkey(_call: Any, _event: Any, _data: Any) -> int:
+        def on_hotkey(_call: Any, event: Any, _data: Any) -> int:
+            key = EventHotKeyID()
+            status = carbon.GetEventParameter(
+                event, direct_object, hotkey_type, None, ctypes.sizeof(key), None, ctypes.byref(key)
+            )
+            if status or key.signature != signature or key.id != self._hotkey_id:
+                return -9874  # eventNotHandledErr, so the next handler can see it
             self.pressed.emit()
             return 0
 
@@ -104,20 +126,20 @@ class GlobalHotkey(QObject):
         hotkey_ref = ctypes.c_void_p()
         cmd_shift = 0x0100 | 0x0200  # cmdKey | shiftKey
         status = carbon.RegisterEventHotKey(
-            49,
+            self._mac_key,
             cmd_shift,
-            EventHotKeyID(int.from_bytes(b"SHLX", "big"), 1),
+            EventHotKeyID(signature, self._hotkey_id),
             target,
             0,
             ctypes.byref(hotkey_ref),
-        )  # fmt: skip  (49 = kVK_Space)
+        )
         if status != 0:
-            log.info("global shortcut %s is taken by another app (%s)", LABEL, status)
+            log.info("global shortcut %s is taken by another app (%s)", self._label, status)
             carbon.RemoveEventHandler(handler_ref)
             return False
         self._mac = {"carbon": carbon, "callback": callback, "ref": hotkey_ref,
                      "handler": handler_ref}  # fmt: skip
-        log.info("global shortcut %s registered", LABEL)
+        log.info("global shortcut %s registered", self._label)
         return True
 
     # -- Windows -------------------------------------------------------------------------

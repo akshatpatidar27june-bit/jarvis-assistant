@@ -15,10 +15,9 @@ PUBLISHER: Final = "h4harshill"
 # Where in-app feedback goes. Empty = no feedback address yet: the send_feedback tool
 # isn't offered and "Report a problem" says so. Set it when the new address is ready.
 FEEDBACK_EMAIL: Final = ""
-# Personal desktop OAuth projects are supported. Enable publisher OAuth separately
-# only after Google approves the production client.
+# Personal desktop OAuth projects work in source builds. Release packaging can
+# include the Google-approved publisher client.
 GOOGLE_SIGN_IN: Final = True
-GOOGLE_PUBLISHER_SIGN_IN: Final = False
 
 # Public pages (also entered on Google's OAuth Branding page). LICENSE_VERSION is
 # the date of the terms users accept at first launch; bump it when they change.

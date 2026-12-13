@@ -15,24 +15,32 @@ from shilex.safety.risk import Permission
 T = TypeVar("T")
 
 
-def _with_endpoint(fn: Callable[[Any], T]) -> T:
+def _with_endpoint(fn: Callable[[Any], T], *, input_device: bool = False) -> T:
     """Run ``fn(IAudioEndpointVolume)`` with COM initialised on this thread."""
     from pycaw.pycaw import AudioUtilities, IAudioEndpointVolume
 
     ensure_com()
     try:
-        speakers = AudioUtilities.GetSpeakers()
-        endpoint = getattr(speakers, "EndpointVolume", None)
+        device = AudioUtilities.GetMicrophone() if input_device else AudioUtilities.GetSpeakers()
+        endpoint = getattr(device, "EndpointVolume", None)
         if endpoint is None:  # older pycaw API
             from ctypes import POINTER, cast
 
             from comtypes import CLSCTX_ALL
 
-            interface = speakers.Activate(IAudioEndpointVolume._iid_, CLSCTX_ALL, None)
+            interface = device.Activate(IAudioEndpointVolume._iid_, CLSCTX_ALL, None)
             endpoint = cast(interface, POINTER(IAudioEndpointVolume))
         return fn(endpoint)
     except Exception as exc:  # OSError or COMError (e.g. no speakers connected)
         raise PlatformError(str(exc), user_message="I couldn't reach the audio device.") from exc
+
+
+def mute_input(muted: bool) -> bool:
+    def change(endpoint: Any) -> bool:
+        endpoint.SetMute(int(muted), None)
+        return bool(endpoint.GetMute()) == muted
+
+    return _with_endpoint(change, input_device=True)
 
 
 class WindowsVolumeControl:

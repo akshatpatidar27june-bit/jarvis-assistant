@@ -91,9 +91,11 @@ Popup {
             ColumnLayout {
                 spacing: 10
                 CopyText {
-                    text: Qt.platform.os !== "windows" ? "Highlight-and-Ask is available on Windows."
-                        : highlightHotkey ? "Select text in another app and press Ctrl+Shift+F8."
-                        : "Select text in a Windows app, then ask JARVIS by voice to explain it. "
+                    text: Qt.platform.os !== "windows" && Qt.platform.os !== "osx"
+                        ? "Highlight-and-Ask is available on Windows and macOS."
+                        : highlightHotkey ? "Select text in another app and press "
+                            + (Qt.platform.os === "osx" ? "⌘⇧F8." : "Ctrl+Shift+F8.")
+                        : "Select text in another app, then ask JARVIS by voice to explain it. "
                           + "The global shortcut is unavailable in this session."
                 }
                 ScrollView {
@@ -122,6 +124,11 @@ Popup {
                 }
                 RowLayout {
                     Layout.alignment: Qt.AlignRight
+                    AppButton {
+                        text: "Summarize"
+                        enabled: utilitiesModel.selection !== "" && !utilitiesModel.highlightBusy
+                        onClicked: utilitiesModel.askHighlight("summarize")
+                    }
                     AppButton {
                         text: "Fix grammar"
                         enabled: utilitiesModel.selection !== "" && !utilitiesModel.highlightBusy

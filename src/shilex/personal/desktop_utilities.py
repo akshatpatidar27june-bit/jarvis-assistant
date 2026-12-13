@@ -17,6 +17,8 @@ from pydantic import AwareDatetime, BaseModel, Field, TypeAdapter, ValidationErr
 from shilex.core.clock import Clock
 from shilex.core.events import EventBus, EventPayload
 from shilex.core.ids import new_id
+from shilex.personal.app_limits import AppLimits
+from shilex.personal.workspace_files import OrganizerWatch
 from shilex.storage.repositories import MetaStore
 from shilex.tools.builtin.clipboard import MAX_READ, looks_secret
 
@@ -65,12 +67,19 @@ class Clip:
 
 class DesktopUtilities:
     def __init__(
-        self, clock: Clock, bus: EventBus, meta: MetaStore, history_enabled: Callable[[], bool]
+        self,
+        clock: Clock,
+        bus: EventBus,
+        meta: MetaStore,
+        history_enabled: Callable[[], bool],
+        foreground: Callable[[], str] | None = None,
     ) -> None:
         self._clock = clock
         self._bus = bus
         self._meta = meta
         self._history_enabled = history_enabled
+        self.app_limits = AppLimits(clock, bus, meta, foreground)
+        self.organizer = OrganizerWatch(bus, meta)
         self._clips: deque[Clip] = deque(maxlen=20)
         self._reminders: list[Reminder] = []
         self.last_due = ""
@@ -85,8 +94,12 @@ class DesktopUtilities:
             log.warning("Invalid stored reminders")
         self._loop = asyncio.get_running_loop()
         self._schedule()
+        self.app_limits.start()
+        self.organizer.start()
 
     def stop(self) -> None:
+        self.organizer.stop()
+        self.app_limits.stop()
         if self._wake is not None:
             self._wake.cancel()
             self._wake = None

@@ -18,7 +18,7 @@ from shilex.app.runtime import CoreRuntime
 from shilex.branding import APP_AUTHOR, APP_DISPLAY_NAME, BUNDLE_ID
 from shilex.ui import menu_bar
 from shilex.ui.bridge.core_bridge import CoreBridge
-from shilex.ui.global_hotkey import GlobalHotkey
+from shilex.ui.global_hotkey import HIGHLIGHT_LABEL, GlobalHotkey
 from shilex.ui.macos_overlay import make_overlay
 from shilex.version import APP_VERSION
 
@@ -134,13 +134,13 @@ def run_desktop(runtime: CoreRuntime) -> int:
         bridge.utilities.reminderDue.connect(tray.remind)
     hotkey = GlobalHotkey(app)
     hotkey.pressed.connect(bridge.toggleListening)
-    highlight = GlobalHotkey(app, windows_key=0x77, label="Ctrl+Shift+F8")
+    highlight = GlobalHotkey(app, windows_key=0x77, mac_key=100, hotkey_id=2, label=HIGHLIGHT_LABEL)
     highlight.pressed.connect(bridge.utilities.captureHighlight)
     engine = build_engine(
         bridge,
         tray,
         global_hotkey=hotkey.start(),
-        highlight_hotkey=sys.platform == "win32" and highlight.start(),
+        highlight_hotkey=highlight.start(),
     )
     if not engine.rootObjects():
         log.error("QML failed to load")
